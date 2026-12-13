@@ -166,6 +166,29 @@ const PRESETS = {
   'Gyaku hanmi pair': () => ({ people: [person('Nage', COLORS[0]), person('Uke', COLORS[1])], steps: [
     { feet: [{ L: F(0, -35, 0), R: F(5, -95, 70) }, { R: F(0, 35, 180), L: F(5, 95, 110) }], note: 'Gyaku hanmi: opposite feet forward' },
   ] }),
+  // Shomen uchi ikkyo: both start in right ai hanmi, nage meets the strike as uke steps in
+  'Ikkyo omote pair': () => pair(
+    [stance('R', 0, -45), stance('R', 0, 45, 180), 'Facing in right ai hanmi'],
+    [stance('R', -10, -10), stance('R', 0, 20, 180), 'Uke strikes shomen uchi; nage enters to meet the arm'],
+    [stance('L', -30, 25), { R: F(0, 80, 200), L: F(20, 52, 140) }, 'Nage steps through, cutting uke’s arm down; uke steps back'],
+    [stance('R', -25, 45), { R: F(0, 80, 200), L: F(20, 52, 140) }, 'Nage steps forward again and pins uke face down']),
+  'Ikkyo ura pair': () => pair(
+    [stance('R', 0, -45), stance('R', 0, 45, 180), 'Facing in right ai hanmi'],
+    [stance('R', -10, -10), stance('R', 0, 20, 180), 'Uke strikes shomen uchi; nage enters to meet the arm'],
+    [{ L: F(-30, 45, 20), R: F(-10, -10, 30) }, stance('R', 0, 20, 180), 'Nage steps deep past uke’s front foot with the left foot'],
+    [{ L: F(-30, 52, 180), R: F(-55, 95, 215) }, { R: F(-5, 20, 230), L: F(25, 10, 250) }, 'Nage pivots (tenkan), drawing uke round and down']),
+  // Gyaku hanmi katate dori: uke's right hand holds nage's left wrist
+  'Shiho nage omote pair': () => pair(
+    [stance('L', 0, -30), stance('R', 0, 35, 180), 'Uke grabs nage’s wrist, gyaku hanmi'],
+    [stance('L', -35, -5, -15), stance('R', 0, 35, 180), 'Nage steps forward off the line to uke’s side, raising the arm'],
+    [{ L: F(-35, -5, -15), R: F(-30, 45, 0) }, stance('R', 0, 35, 180), 'Nage steps through under uke’s arm'],
+    [{ L: F(-35, -5, 165), R: F(-30, 45, 180) }, stance('R', 0, 35, 180), 'Nage turns 180° on both feet (tenkai)'],
+    [{ L: F(-35, -35, 180), R: F(-30, 15, 180) }, { R: F(0, 30, 350), L: F(25, 50, 380) }, 'Nage steps forward and cuts down; uke falls backwards']),
+  'Kotegaeshi pair': () => pair(
+    [stance('L', 0, -30), stance('R', 0, 35, 180), 'Uke grabs nage’s wrist, gyaku hanmi'],
+    [stance('L', -20, 20, 180), stance('R', 0, 35, 180), 'Nage enters and turns (tenkan) beside uke'],
+    [stance('R', -45, 30, 90), { R: F(-5, 10, 210), L: F(10, -15, 240) }, 'Nage steps back in a circle, leading uke forward and round'],
+    [stance('R', -25, 15, 100), { R: F(10, 0, 250), L: F(30, -20, 270) }, 'Nage turns uke’s wrist (kotegaeshi) and steps in; uke takes the fall']),
 };
 const load = d => { doc = d; doc.attack ||= 'down'; doc.steps.forEach(s => { s.arrows ||= []; s.note ||= ''; }); doc.people.forEach(p => { if (!ROLES[p.role]) p.role = person(p.name).role; }); selA = null; cur = Math.max(0, Math.min(cur, doc.steps.length - 1)); sel = null; ui(); };
 const commit = () => { hist.push(JSON.stringify(doc)); if (hist.length > 150) hist.shift(); fut.length = 0; };

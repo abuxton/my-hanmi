@@ -8,6 +8,8 @@ Notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Four paired technique presets: Ikkyo omote and Ikkyo ura (shomen uchi),
+  Shiho nage omote and Kotegaeshi (gyaku hanmi katate dori).
 - Possability, a single-file browser tool for drawing aikido footwork diagrams:
   pixel-art footprints, several practitioners, numbered steps with captions,
   motion and hand-drawn arrows, an attack line, 13 presets, playback, undo and
