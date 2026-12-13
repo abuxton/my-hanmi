@@ -24,7 +24,7 @@ reference art for an aikido card project.
   omote, Kotegaeshi. Shomen uchi: Shomen irimi nage, Ikkyo omote, Ikkyo ura.
   Presets are plain data, so adding one needs no code changes (see
   [CONTRIBUTING.md](CONTRIBUTING.md#adding-or-fixing-a-preset)).
-- Play through the steps, undo and redo.
+- Play through the steps, undo and redo, or reset to a neutral stance.
 - Export the current step, or every step side by side, as a PNG. Copy the
   image, or copy the diagram as text and paste it back in later.
 - Copy a link that opens the diagram in any browser. The diagram travels in
@@ -44,7 +44,9 @@ It is a single HTML file with no build step and no dependencies to install.
 The only network request is for two Google Fonts (Silkscreen and Schibsted
 Grotesk). Without a connection it falls back to system fonts.
 
-Desktop browsers come first; iPad support is planned.
+It works with a mouse or a touch screen: pinch to zoom, drag with one finger.
+Touch support has been tested in emulation; a check on a real iPad is
+[still to do](https://github.com/abuxton/my-hanmi/issues/2).
 
 To check changes, run the smoke test with `npm install && npm test`. See
 [CONTRIBUTING.md](CONTRIBUTING.md#checking-your-change).
