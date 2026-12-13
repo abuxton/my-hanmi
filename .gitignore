@@ -12,3 +12,7 @@ tmp/
 .vscode/
 .idea/
 *.swp
+
+# Smoke test
+node_modules/
+tests/output/

@@ -1,0 +1,13 @@
+{
+  "name": "my-hanmi",
+  "private": true,
+  "description": "Hanmi: a pixel-art aikido footwork diagram tool. The app needs no install; this file only sets up the smoke test.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}
