@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Possability</title>
+<meta name="claude:search" content="A top-down footwork diagram tool drawn in chunky 8-bit pixel art on a white canvas. Each practitioner is a pair of footprints placed along a centre line; drag feet to move them, turn them, and record numbered steps that show the previous step as grey footprints with dotted blue curved movement arrows, a dashed line-of-attack arrow and arrows you draw yourself. Practitioners can be marked uke or nage, each step has a caption, and all steps export side by side as one PNG. Includes many aikido footwork examples. Like a dance-step or martial-arts footwork chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#111,#eee8e2);--mute:light-dark(#6b655e,#a59d94);--line:light-dark(#d4cfc8,#3a3530);--acc:#c8371e;--chip:light-dark(#f3f1ee,#2b2723)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Schibsted Grotesk",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 330px;overflow:hidden}
+#stage{position:relative;background:#fff;overflow:hidden;touch-action:none;cursor:grab}
+#stage.dragging{cursor:grabbing}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.person select{font:15px "Schibsted Grotesk",sans-serif;padding:6px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:4px}
+.person{grid-template-columns:22px minmax(0,1fr) auto auto}
+#note{width:100%;font:16px "Schibsted Grotesk",sans-serif;padding:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:4px;margin-top:8px}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#hud{position:absolute;left:14px;top:12px;font:12px/1.2 Silkscreen,monospace;color:#111;pointer-events:none}
+#hud b{font-size:26px;display:block;letter-spacing:1px}
+#stepTag{position:absolute;right:14px;top:14px;font:15px Silkscreen,monospace;background:#111;color:#fff;padding:6px 10px;pointer-events:none}
+#cap{position:absolute;left:14px;right:14px;bottom:52px;font:600 18px "Schibsted Grotesk",sans-serif;color:#111;pointer-events:none;text-align:center}
+#hint{position:absolute;left:14px;bottom:12px;right:14px;font-size:13px;color:#6b655e;pointer-events:none}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px 40px}
+h2{font:600 13px "Schibsted Grotesk",sans-serif;color:var(--mute);margin:18px 0 8px}
+h2:first-child{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 14px "Schibsted Grotesk",sans-serif;min-height:38px;padding:6px 12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:4px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+#steps button{min-width:44px;font-family:Silkscreen,monospace;font-weight:400}
+.person{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:6px}
+.sw{width:22px;height:22px;border:2px solid #111}
+.person input{font:16px "Schibsted Grotesk",sans-serif;padding:6px 8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:4px;width:100%}
+.person button{min-height:34px;padding:4px 10px;font-weight:400}
+#selBox p{margin:0 0 8px;font-weight:700;font-size:18px}
+#selBox p.muted{font-weight:400;font-size:14px}
+.slim{display:grid;grid-template-columns:52px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.slim input{accent-color:var(--acc)}
+.slim output{font:12px Silkscreen,monospace;text-align:right}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.tog input{width:18px;height:18px;accent-color:var(--acc)}
+textarea{width:100%;height:80px;font:12px/1.3 ui-monospace,monospace;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:4px;padding:6px}
+#msg{font-size:13px;color:var(--mute);min-height:1.2em;margin-top:6px}
+.muted{color:var(--mute);font-size:14px;margin:0 0 8px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:20px;z-index:5}
+#modal.open{display:grid}
+#modal>div{background:var(--panel);padding:16px;border-radius:6px;max-width:min(900px,100%);max-height:100%;overflow:auto}
+#modal img{display:block;max-width:100%;border:1px solid var(--line);image-rendering:pixelated;margin:10px 0}
+@media(max-width:820px){body{grid-template-columns:1fr;grid-template-rows:65vh auto;overflow:auto}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="cv"></canvas><canvas id="ov"></canvas>
+  <div id="hud"><b>Possability</b>footwork</div>
+  <div id="stepTag">Step 1</div>
+  <div id="cap"></div>
+  <div id="hint">Drag a foot to move it. Click an arrow to bend or delete it. Drag the red square in front of a selected foot to turn it, or press Q and E. Drag empty space to pan, scroll to zoom.</div>
+</main>
+<aside>
+  <h2>Steps</h2>
+  <div class="row" id="steps"></div>
+  <input id="note" placeholder="What happens in this step, e.g. Uke strikes" aria-label="Step caption" maxlength="80">
+  <div class="row" style="margin-top:6px">
+    <button id="addStep">Add step</button><button id="delStep">Delete step</button><button id="play">Play</button>
+  </div>
+  <label class="tog"><input type="checkbox" id="ghost" checked> Show previous step and arrows</label>
+  <label class="tog"><input type="checkbox" id="labels" checked> Show uke / nage labels and captions</label>
+  <div class="row"><button id="pngAll">Export all steps as one PNG</button></div>
+
+  <h2>Arrows</h2>
+  <p class="muted" style="font-size:13px">Each foot that moves gets a dotted path arrow from the previous step automatically. Draw your own with the button below.</p>
+  <div class="row"><button id="drawArrow">Draw arrow</button><button id="atkDown">Attack line ↓</button><button id="atkUp">Attack line ↑</button><button id="atkOff">No attack line</button></div>
+  <div id="arrowBox" style="margin-top:8px"></div>
+
+  <h2>Selected foot</h2>
+  <div id="selBox"></div>
+
+  <h2>Practitioners</h2>
+  <div id="people"></div>
+  <div class="row"><button id="addPerson">Add practitioner</button></div>
+
+  <h2>Examples</h2>
+  <p class="muted" style="font-size:13px">Starting points, roughly placed. Adjust them to match your own school.</p>
+  <div class="row" id="presets"></div>
+  <div class="row" style="margin-top:6px"><button id="undo">Undo</button><button id="redo">Redo</button><button id="clear">Clear</button></div>
+
+  <h2>View</h2>
+  <div class="slim"><span>Pixels</span><input type="range" id="px" min="1" max="8" value="3"><output id="pxO">3</output></div>
+  <label class="tog"><input type="checkbox" id="snap" checked> Snap to 5 cm and 15°</label>
+  <label class="tog"><input type="checkbox" id="grid"> Floor grid</label>
+  <div class="row"><button id="fit">Fit to feet</button><button id="png">Export this step</button></div>
+
+  <h2>Diagram data</h2>
+  <div class="row"><button id="copy">Copy diagram</button><button id="load">Load pasted diagram</button></div>
+  <textarea id="data" spellcheck="false" aria-label="Diagram data"></textarea>
+  <div id="msg"></div>
+</aside>
+<div id="modal" role="dialog" aria-modal="true" aria-label="Exported image"><div>
+  <strong>Exported image</strong>
+  <p class="muted" id="modalNote">Right-click the picture and choose Save image, or copy it.</p>
+  <img id="modalImg" alt="Footwork diagram">
+  <div class="row"><button id="copyImg">Copy image</button><button id="closeModal">Close</button></div>
+</div></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const COLORS = ['#1b1b1b', '#c8371e', '#1f5fa8', '#2f8a3a', '#8a4fb0', '#c98a12'];
+
+/* ---------- Data model (serialisable) ----------
+   Positions are cm on the floor; x = 0 is the centre line, y runs up the page.
+   a = heading in degrees, clockwise from "up the page". Angles are not wrapped,
+   so a 180° turn keeps its direction for arrows and playback. */
+let doc, cur = 0, sel = null;         // sel = {p: personIndex, f: 'L'|'R'}
+const hist = [], fut = [];
+const clone = o => JSON.parse(JSON.stringify(o));
+const F = (x, y, a) => ({ x, y, a });
+const ROLES = { nage: { label: 'Nage', color: '#1b1b1b', path: [40, 160, 214] }, uke: { label: 'Uke', color: '#c8371e', path: [214, 70, 50] }, other: { label: '', color: '#1f5fa8', path: [120, 120, 120] } };
+const person = (name, color, role) => ({ name, color, role: role || (/^uke/i.test(name) ? 'uke' : /^nage/i.test(name) ? 'nage' : 'other') });
+
+// A hanmi stance: front foot at (x, y) heading h; rear foot 32 cm behind, 20 cm to the side, turned out 40°.
+function stance(side, x, y, h = 0) {
+  const s = side === 'L' ? 1 : -1, r = h * Math.PI / 180, ox = 20 * s, oy = -32;
+  const rear = F(Math.round(x + ox * Math.cos(r) + oy * Math.sin(r)), Math.round(y - ox * Math.sin(r) + oy * Math.cos(r)), h + 40 * s);
+  return side === 'L' ? { L: F(x, y, h), R: rear } : { R: F(x, y, h), L: rear };
+}
+// Steps can carry a caption as a last string element
+const solo = (...feet) => { const notes = typeof feet[feet.length - 1] === 'object' && Array.isArray(feet[feet.length - 1]) ? feet.pop() : []; return { people: [person('Nage', COLORS[0])], steps: feet.map((f, i) => ({ feet: [f], note: notes[i] || '' })) }; };
+const pair = (...st) => ({ people: [person('Nage', COLORS[0]), person('Uke', COLORS[1])], steps: st.map(([n, u, note]) => ({ feet: [n, u], note: note || '' })) });
+const keep = (f, changes) => ({ L: { ...f.L, ...(changes.L || {}) }, R: { ...f.R, ...(changes.R || {}) } });
+const PRESETS = {
+  'Tenkan': () => ({ people: [person('Nage', COLORS[0])], steps: [
+    { feet: [{ L: F(-17, 0, 0), R: F(3, -32, 40) }], note: 'Left hanmi' },
+    { feet: [{ L: F(-17, 26, 180), R: F(-37, 60, 215) }], note: 'Pivot on the front foot, back foot sweeps round 180°' },
+  ] }),
+  'Irimi': () => ({ people: [person('Nage', COLORS[0])], steps: [
+    { feet: [{ L: F(0, -10, 0), R: F(5, -70, 70) }] },
+    { feet: [{ L: F(0, -10, -70), R: F(0, 50, 0) }] },
+  ] }),
+  'Irimi tenkan': () => ({ people: [person('Nage', COLORS[0])], steps: [
+    { feet: [{ L: F(0, -40, 0), R: F(5, -100, 70) }] },
+    { feet: [{ L: F(0, -40, -70), R: F(0, 20, 0) }] },
+    { feet: [{ L: F(5, 80, -250), R: F(0, 20, -180) }] },
+  ] }),
+  'Tsugi ashi': () => { const a = stance('L', 0, -20); return solo(a, keep(a, { R: { y: -40 } }), stance('L', 0, 10), ['Left hanmi', 'Back foot slides up', 'Front foot steps forward']); },
+  'Okuri ashi': () => { const a = stance('L', 0, -20); return solo(a, keep(a, { L: { y: 10 } }), stance('L', 0, 10), ['Left hanmi', 'Front foot steps forward', 'Back foot follows']); },
+  'Ayumi ashi': () => solo(stance('L', 0, -30), { L: F(0, -30, -40), R: F(20, 15, 0) }, { L: F(0, 55, 0), R: F(20, 15, 40) }, ['Left hanmi', 'Right foot walks through', 'Left foot walks through']),
+  'Hanmi change': () => solo(stance('L', 0, 0), stance('R', 0, 0), ['Left hanmi', 'Switch to right hanmi in place']),
+  'Kaiten': () => solo(stance('L', 0, 0), { L: F(20, -32, 180), R: F(0, 0, 220) }, ['Left hanmi', 'Turn 180° on the balls of both feet']),
+  'Tenshin': () => { const a = stance('L', 0, 0); return solo(a, keep(a, { R: { x: 45, y: -55, a: 10 } }), stance('L', 25, -30, -45), ['Left hanmi', 'Back foot steps back off the line', 'Front foot follows, turning to face the line']); },
+  'Tai no henko pair': () => { const u = stance('R', 0, 35, 180); return pair([stance('L', 0, -30), u, 'Uke grabs nage’s wrist, gyaku hanmi'], [keep(stance('L', 0, -30), { L: { x: -20, y: 20 } }), u, 'Nage steps in beside uke’s front foot'], [stance('L', -20, 20, 180), u, 'Nage turns (tenkan) to face the same way as uke']); },
+  'Shomen irimi nage pair': () => pair(
+    [stance('R', 0, -45), stance('R', 0, 45, 180), 'Facing in ai hanmi'],
+    [keep(stance('R', 0, -45), { L: { x: -30, y: 15 } }), stance('R', 0, 15, 180), 'Uke strikes shomen uchi; nage enters off the line'],
+    [stance('L', -30, 15, 180), stance('R', 0, 15, 180), 'Nage turns behind uke']),
+  'Ai hanmi pair': () => ({ people: [person('Nage', COLORS[0]), person('Uke', COLORS[1])], steps: [
+    { feet: [{ L: F(0, -35, 0), R: F(5, -95, 70) }, { L: F(0, 35, 180), R: F(-5, 95, 250) }], note: 'Ai hanmi: same foot forward' },
+  ] }),
+  'Gyaku hanmi pair': () => ({ people: [person('Nage', COLORS[0]), person('Uke', COLORS[1])], steps: [
+    { feet: [{ L: F(0, -35, 0), R: F(5, -95, 70) }, { R: F(0, 35, 180), L: F(5, 95, 110) }], note: 'Gyaku hanmi: opposite feet forward' },
+  ] }),
+};
+const load = d => { doc = d; doc.attack ||= 'down'; doc.steps.forEach(s => { s.arrows ||= []; s.note ||= ''; }); doc.people.forEach(p => { if (!ROLES[p.role]) p.role = person(p.name).role; }); selA = null; cur = Math.max(0, Math.min(cur, doc.steps.length - 1)); sel = null; ui(); };
+const commit = () => { hist.push(JSON.stringify(doc)); if (hist.length > 150) hist.shift(); fut.length = 0; };
+const store = () => { try { localStorage.setItem('possability-footwork', JSON.stringify(serial())); } catch {} };
+
+/* ---------- Footprint shape (foot-local cm: u across, v along, toes at +v; left foot) ---------- */
+const TOES = [[2.6, 12, 2.1], [-.5, 12.3, 1.4], [-2.7, 11.6, 1.25], [-4.5, 10.4, 1.1], [-5.8, 8.8, 1]];
+function inFoot(u, v) {
+  const e = (cx, cy, rx, ry) => ((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 <= 1;
+  if (e(.2, 3.6, 5.4, 5.6) || e(-.9, -8.6, 3.7, 4.4) || e(-1.9, -2.4, 3.2, 6.4)) return 1;
+  for (const [x, y, r] of TOES) if ((u - x) ** 2 + (v - y) ** 2 <= r * r) return 2;
+  return 0;
+}
+
+/* ---------- View: draw into a small canvas, CSS scales it up with hard pixels ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
+const view = { cx: 0, cy: 15, scale: 2.4, px: 3 };  // scale = screen px per cm
+let W = 1, H = 1, img = null;
+function resize() {
+  const r = stage.getBoundingClientRect();
+  W = Math.max(60, Math.floor(r.width / view.px)); H = Math.max(60, Math.floor(r.height / view.px));
+  cv.width = W; cv.height = H; img = ctx.createImageData(W, H); draw();
+}
+const k = () => view.scale / view.px;                       // low-res px per cm
+const toPix = (x, y) => [W / 2 + (x - view.cx) * k(), H / 2 - (y - view.cy) * k()];
+const toWorld = (sx, sy) => [view.cx + (sx - W / 2) / k(), view.cy - (sy - H / 2) / k()];
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const lighten = (c, t) => c.map(v => Math.round(v + (255 - v) * t));
+const SEL = [200, 55, 30], OUT = [17, 17, 17];
+
+function put(x, y, c) {
+  x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= W || y >= H) return;
+  const i = (y * W + x) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;
+}
+function line(x0, y0, x1, y1, c) {
+  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (let n = 0; n < 4000; n++) {
+    put(x0, y0, c);
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+const block = (x, y, s, c) => { for (let i = 0; i < s; i++) for (let j = 0; j < s; j++) put(x + i, y + j, c); };
+
+// Rasterise one foot pixel by pixel so it reads as a sprite at any angle
+function foot(f, side, col, mode) {   // mode: 'solid' | 'ghost' | 'sel'
+  const kk = k(), a = f.a * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), m = side === 'L' ? 1 : -1;
+  const [px, py] = toPix(f.x, f.y), R = Math.ceil(15 * kk) + 3;
+  const inside = (sx, sy) => {
+    const dx = (sx + .5 - px) / kk, dy = -(sy + .5 - py) / kk;
+    return inFoot((dx * ca - dy * sa) * m, dx * sa + dy * ca);
+  };
+  // Current step: solid person colour. Previous step: the same foot in light grey-tint, like the start position in a footwork chart.
+  const c = mode === 'ghost' ? lighten(hex(col), .74) : hex(col);
+  for (let sy = Math.floor(py - R); sy <= py + R; sy++) for (let sx = Math.floor(px - R); sx <= px + R; sx++) {
+    if (inside(sx, sy)) { put(sx, sy, c); continue; }
+    if (mode === 'sel' && (inside(sx + 1, sy) || inside(sx - 1, sy) || inside(sx, sy + 1) || inside(sx, sy - 1) ||
+      inside(sx + 2, sy) || inside(sx - 2, sy) || inside(sx, sy + 2) || inside(sx, sy - 2))) {
+      if (!(inside(sx + 1, sy) || inside(sx - 1, sy) || inside(sx, sy + 1) || inside(sx, sy - 1))) put(sx, sy, SEL);
+    }
+  }
+}
+// Movement between two foot placements: an arc around the point that turns one into the other
+const lerp = (a, b) => t => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, a: a.a + (b.a - a.a) * t });
+function motion(a, b) {
+  const d = -(b.a - a.a) * Math.PI / 180;                 // heading is clockwise, maths is anticlockwise
+  if (Math.abs(d) < 1e-3) return lerp(a, b);
+  const c = Math.cos(d), s = Math.sin(d), mx = 1 - c, my = s;      // (I - R) = [[mx, my], [-my, mx]]
+  const rx = b.x - (c * a.x - s * a.y), ry = b.y - (s * a.x + c * a.y);
+  const det = mx * mx + my * my, cx = (mx * rx - my * ry) / det, cy = (my * rx + mx * ry) / det;
+  if (Math.hypot(cx - a.x, cy - a.y) > 400) return lerp(a, b);
+  return t => { const r = d * t, cs = Math.cos(r), sn = Math.sin(r), ox = a.x - cx, oy = a.y - cy; return { x: cx + cs * ox - sn * oy, y: cy + sn * ox + cs * oy, a: a.a + (b.a - a.a) * t }; };
+}
+// Filled pixel triangle pointing along ang, tip at (hx, hy)
+function head(hx, hy, ang, L, c) {
+  const ux = Math.cos(ang), uy = Math.sin(ang);
+  for (let t = 0; t <= L; t += .5) {
+    const w = t * .55, bx = hx - ux * t, by = hy - uy * t;
+    for (let s = -w; s <= w; s += .5) put(bx - uy * s, by + ux * s, c);
+  }
+}
+// Dotted path a foot travels, trimmed so it runs between the footprints
+const PATH = [40, 160, 214];
+function arrow(a, b, PATH) {
+  if (Math.hypot(b.x - a.x, b.y - a.y) < 4) return;
+  const fn = motion(a, b), N = 120, pts = [];
+  for (let i = 0; i <= N; i++) { const p = fn(i / N); pts.push(toPix(p.x, p.y)); }
+  const trim = Math.round(N * .14), e = N - trim, gap = 3;
+  let acc = 0;
+  for (let i = trim; i < e; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], d = Math.hypot(x1 - x0, y1 - y0);
+    acc += d; if (acc >= gap) { acc = 0; put(x1, y1, PATH); }
+  }
+  const [hx, hy] = pts[e], [qx, qy] = pts[Math.max(trim, e - 4)];
+  head(hx, hy, Math.atan2(hy - qy, hx - qx), Math.max(3, k() * 4), PATH);
+}
+
+// Arrows you draw yourself: a quadratic curve, 'path' = blue dots, 'attack' = grey dashes
+function curve(ar, n = 80) {
+  const mx = (ar.x0 + ar.x1) / 2, my = (ar.y0 + ar.y1) / 2, dx = ar.x1 - ar.x0, dy = ar.y1 - ar.y0, L = Math.hypot(dx, dy) || 1;
+  const cx = mx - dy / L * ar.bend * 2, cy = my + dx / L * ar.bend * 2;   // control point; curve peaks at 'bend' cm
+  const out = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; out.push({ x: u * u * ar.x0 + 2 * u * t * cx + t * t * ar.x1, y: u * u * ar.y0 + 2 * u * t * cy + t * t * ar.y1 }); }
+  return out;
+}
+function drawArrow(ar, isSel) {
+  const pts = curve(ar).map(p => toPix(p.x, p.y)), c = isSel ? SEL : ar.style === 'attack' ? [200, 200, 200] : PATH;
+  let acc = 0, n = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+    acc += Math.hypot(x1 - x0, y1 - y0);
+    if (ar.style === 'attack') { if (Math.floor(acc) % 8 < 5) for (let w = 0; w < Math.max(1, Math.round(k() * .8)); w++) put(x1 + w, y1, c); }
+    else if (acc >= n) { put(x1, y1, c); n = acc + 3; }
+  }
+  const [hx, hy] = pts[pts.length - 1], [qx, qy] = pts[pts.length - 4];
+  head(hx, hy, Math.atan2(hy - qy, hx - qx), Math.max(4, k() * (ar.style === 'attack' ? 6 : 4)), c);
+}
+function bounds() {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const s of doc.steps) for (const pf of s.feet) for (const f of [pf.L, pf.R]) { x0 = Math.min(x0, f.x); x1 = Math.max(x1, f.x); y0 = Math.min(y0, f.y); y1 = Math.max(y1, f.y); }
+  return { x0: x0 - 15, x1: x1 + 15, y0: y0 - 15, y1: y1 + 15 };
+}
+let selA = null, drawing = null, arrowMode = false;
+let playT = null;   // during playback: progress 0..1 from step cur-1 to cur
+const feetAt = (i, p) => doc.steps[i].feet[p];
+const handlePos = f => { const a = f.a * Math.PI / 180; return { x: f.x + Math.sin(a) * 22, y: f.y + Math.cos(a) * 22 }; };
+function draw() {
+  if (!img) return;
+  img.data.fill(255);
+  if ($('grid').checked) {
+    const g = 25, [x0, y1] = toWorld(0, 0), [x1, y0] = toWorld(W, H);
+    for (let gx = Math.ceil(x0 / g) * g; gx < x1; gx += g) for (let gy = Math.ceil(y0 / g) * g; gy < y1; gy += g) { const [sx, sy] = toPix(gx, gy); put(sx, sy, [200, 195, 188]); }
+  }
+  // Centre line, dashed, with an optional line-of-attack arrowhead
+  const [cxp] = toPix(0, 0), LINE = [200, 200, 200];
+  let tipY = H + 99;
+  if (doc.attack !== 'off') {
+    const b = bounds(), yW = doc.attack === 'down' ? b.y0 - 8 : b.y1 + 8;
+    tipY = toPix(0, yW)[1];
+  }
+  for (let y = 0; y < H; y++) {
+    if (doc.attack === 'down' && y > tipY) break;
+    if (doc.attack === 'up' && y < tipY) continue;
+    if (y % 8 < 5) for (let w = 0; w < Math.max(1, Math.round(k() * .8)); w++) put(cxp + w, y, LINE);
+  }
+  if (doc.attack !== 'off') head(cxp, tipY, doc.attack === 'down' ? Math.PI / 2 : -Math.PI / 2, Math.max(4, k() * 6), LINE);
+  const ghost = $('ghost').checked && cur > 0 && playT === null;
+  if (ghost) {
+    doc.people.forEach((pp, p) => { for (const s of ['L', 'R']) foot(feetAt(cur - 1, p)[s], s, pp.color, 'ghost'); });
+    doc.people.forEach((pp, p) => { for (const s of ['L', 'R']) arrow(feetAt(cur - 1, p)[s], feetAt(cur, p)[s], ROLES[pp.role].path); });
+  }
+  labels = [];
+  doc.people.forEach((pp, p) => {
+    const fs = [];
+    for (const s of ['L', 'R']) {
+      let f = feetAt(cur, p)[s];
+      if (playT !== null && cur > 0) f = motion(feetAt(cur - 1, p)[s], f)(playT);
+      const isSel = sel && sel.p === p && sel.f === s && playT === null;
+      foot(f, s, pp.color, isSel ? 'sel' : 'solid'); fs.push(f);
+      if (isSel) { const h = handlePos(f), [hx, hy] = toPix(h.x, h.y), b = Math.max(3, Math.round(k() * 3)); line(...toPix(f.x, f.y), hx, hy, SEL); block(hx - b / 2, hy - b / 2, b, SEL); }
+    }
+    // label sits beside the pair of feet, on the side away from the centre line
+    const mx = (fs[0].x + fs[1].x) / 2, my = (fs[0].y + fs[1].y) / 2, side = mx < -2 ? -1 : 1;
+    const ex = side > 0 ? Math.max(fs[0].x, fs[1].x) + 16 : Math.min(fs[0].x, fs[1].x) - 16;
+    labels.push({ text: pp.name, role: pp.role, color: pp.color, x: toPix(ex, my)[0], y: toPix(ex, my)[1], align: side > 0 ? 'left' : 'right' });
+  });
+  if (playT === null) (doc.steps[cur].arrows || []).forEach((ar, i) => drawArrow(ar, selA === i));
+  if (drawing) drawArrow(drawing, false);
+  ctx.putImageData(img, 0, 0);
+  const ov = $('ov'), dpr = window.devicePixelRatio || 1;
+  ov.width = Math.round(stage.clientWidth * dpr); ov.height = Math.round(stage.clientHeight * dpr);
+  const o = ov.getContext('2d'); o.clearRect(0, 0, ov.width, ov.height);
+  overlay(o, view.px * dpr, { caption: false });
+}
+// Text drawn at full resolution over the pixel canvas: practitioner labels and the step caption.
+// s = output pixels per low-res pixel. Used on screen and in exports.
+let labels = [];
+function overlay(o, s, { caption = true, stepNo = cur, x0 = 0, y0 = 0 } = {}) {
+  if (!$('labels').checked) return;
+  const u = s / view.px;                       // output px per css px
+  o.textBaseline = 'middle';
+  for (const L of labels) {
+    o.font = `${Math.round(13 * u)}px Silkscreen, monospace`;
+    const tx = x0 + L.x * s, ty = y0 + L.y * s, tag = L.role === 'other' ? L.text : L.text;
+    const w = o.measureText(tag).width, pad = 4 * u, bx = L.align === 'left' ? tx : tx - w - pad * 2;
+    o.fillStyle = L.color; o.fillRect(bx, ty - 9 * u, w + pad * 2, 18 * u);
+    o.fillStyle = '#fff'; o.textAlign = 'left'; o.fillText(tag, bx + pad, ty + u);
+  }
+  if (caption) {
+    const note = doc.steps[stepNo].note || '';
+    o.font = `${Math.round(15 * u)}px Silkscreen, monospace`; o.textAlign = 'left'; o.fillStyle = '#111';
+    o.fillText(`Step ${stepNo + 1}`, x0 + 14 * u, y0 + 20 * u);
+    o.font = `${Math.round(15 * u)}px "Schibsted Grotesk", sans-serif`; o.fillStyle = '#333';
+    if (note) o.fillText(note, x0 + 14 * u, y0 + 42 * u);
+  }
+}
+
+/* ---------- Side panel ---------- */
+function ui() {
+  $('steps').innerHTML = doc.steps.map((_, i) => `<button data-s="${i}" class="${i === cur ? 'on' : ''}" aria-label="Step ${i + 1}">${i + 1}</button>`).join('');
+  $('delStep').disabled = doc.steps.length < 2;
+  $('play').disabled = doc.steps.length < 2;
+  $('stepTag').textContent = `Step ${cur + 1} of ${doc.steps.length}`;
+  $('cap').textContent = $('labels').checked ? (doc.steps[cur].note || '') : '';
+  if (document.activeElement !== $('note')) $('note').value = doc.steps[cur].note || '';
+  $('people').innerHTML = '';
+  doc.people.forEach((pp, i) => {
+    const row = document.createElement('div'); row.className = 'person';
+    row.innerHTML = `<span class="sw"></span><input aria-label="Practitioner name"><select aria-label="Role"><option value="nage">Nage (defends)</option><option value="uke">Uke (attacks)</option><option value="other">Other</option></select><button data-rm="${i}" aria-label="Remove ${i + 1}" title="Remove" ${doc.people.length < 2 ? 'disabled' : ''}>✕</button>`;
+    const selR = row.querySelector('select'); selR.value = pp.role;
+    selR.addEventListener('change', () => { commit(); pp.role = selR.value; if (pp.role !== 'other') { pp.color = ROLES[pp.role].color; if (/^(nage|uke|person \d+)$/i.test(pp.name)) pp.name = ROLES[pp.role].label; } ui(); });
+    row.querySelector('.sw').style.background = pp.color;
+    const inp = row.querySelector('input'); inp.value = pp.name;
+    inp.addEventListener('change', () => { commit(); pp.name = inp.value.slice(0, 30) || `Person ${i + 1}`; ui(); });
+    $('people').append(row);
+  });
+  selUI(); arrowUI();
+  for (const [id, v] of [['atkDown', 'down'], ['atkUp', 'up'], ['atkOff', 'off']]) $(id).classList.toggle('on', doc.attack === v);
+  $('drawArrow').classList.toggle('on', arrowMode);
+  $('undo').disabled = !hist.length; $('redo').disabled = !fut.length;
+  $('data').value = JSON.stringify(serial());
+  store(); draw();
+}
+function arrowUI() {
+  const box = $('arrowBox'), list = doc.steps[cur].arrows;
+  if (selA === null || !list[selA]) { selA = null; box.innerHTML = ''; return; }
+  const ar = list[selA];
+  box.innerHTML = `<div class="slim"><label for="bend">Bend</label><input type="range" id="bend" min="-120" max="120" value="${Math.round(ar.bend)}"><output id="bendO">${Math.round(ar.bend)}</output></div>
+  <div class="row"><button id="stPath" class="${ar.style === 'path' ? 'on' : ''}">Dotted blue</button><button id="stAtk" class="${ar.style === 'attack' ? 'on' : ''}">Dashed grey</button><button id="flip">Reverse</button><button id="delA">Delete arrow</button></div>`;
+  $('bend').addEventListener('pointerdown', commit); $('bend').addEventListener('keydown', e => { if (!e.repeat) commit(); });
+  $('bend').addEventListener('input', e => { ar.bend = +e.target.value; $('bendO').textContent = e.target.value; store(); draw(); });
+  const act = fn => () => { commit(); fn(); ui(); };
+  $('stPath').onclick = act(() => ar.style = 'path'); $('stAtk').onclick = act(() => ar.style = 'attack');
+  $('flip').onclick = act(() => { [ar.x0, ar.y0, ar.x1, ar.y1] = [ar.x1, ar.y1, ar.x0, ar.y0]; ar.bend = -ar.bend; });
+  $('delA').onclick = act(() => { list.splice(selA, 1); selA = null; });
+}
+function selUI() {
+  const box = $('selBox');
+  if (!sel) { box.innerHTML = '<p class="muted">Click a foot on the canvas to select it.</p>'; return; }
+  const f = feetAt(cur, sel.p)[sel.f];
+  box.innerHTML = `<p></p>
+  <div class="slim"><label for="sx">Across</label><input type="range" id="sx" min="-150" max="150" value="${Math.round(f.x)}"><output id="sxO">${Math.round(f.x)}</output></div>
+  <div class="slim"><label for="sy">Along</label><input type="range" id="sy" min="-250" max="250" value="${Math.round(f.y)}"><output id="syO">${Math.round(f.y)}</output></div>
+  <div class="slim"><label for="sa">Turn</label><input type="range" id="sa" min="-360" max="360" value="${Math.round(f.a)}"><output id="saO">${Math.round(f.a)}°</output></div>
+  <div class="row"><button id="rotL">Turn −45°</button><button id="rotR">Turn +45°</button><button id="onLine">On centre line</button><button id="prevPos" ${cur ? '' : 'disabled'}>Back to last step</button></div>`;
+  box.querySelector('p').textContent = `${doc.people[sel.p].name}, ${sel.f === 'L' ? 'left' : 'right'} foot`;
+  for (const [id, key] of [['sx', 'x'], ['sy', 'y'], ['sa', 'a']]) {
+    $(id).addEventListener('pointerdown', commit); $(id).addEventListener('keydown', e => { if (!e.repeat) commit(); });
+    $(id).addEventListener('input', e => { f[key] = +e.target.value; $(id + 'O').textContent = e.target.value + (key === 'a' ? '°' : ''); $('data').value = JSON.stringify(serial()); store(); draw(); });
+  }
+  const act = fn => () => { commit(); fn(); ui(); };
+  $('rotL').onclick = act(() => f.a -= 45); $('rotR').onclick = act(() => f.a += 45);
+  $('onLine').onclick = act(() => f.x = 0);
+  $('prevPos').onclick = act(() => Object.assign(f, feetAt(cur - 1, sel.p)[sel.f]));
+}
+$('steps').addEventListener('click', e => { const s = e.target.dataset.s; if (s !== undefined) { cur = +s; selA = null; ui(); } });
+$('addStep').onclick = () => { commit(); doc.steps.splice(cur + 1, 0, { feet: clone(doc.steps[cur].feet), arrows: [], note: '' }); cur++; ui(); say('New step added. Move the feet that change.'); };
+$('delStep').onclick = () => { if (doc.steps.length < 2) return; commit(); doc.steps.splice(cur, 1); cur = Math.max(0, cur - 1); ui(); };
+$('drawArrow').onclick = () => { arrowMode = !arrowMode; sel = null; selA = null; ui(); if (arrowMode) say('Drag on the canvas from where the arrow starts to where it points.'); };
+for (const [id, v] of [['atkDown', 'down'], ['atkUp', 'up'], ['atkOff', 'off']]) $(id).onclick = () => { commit(); doc.attack = v; ui(); };
+$('note').addEventListener('focus', () => commit());
+$('note').addEventListener('input', e => { doc.steps[cur].note = e.target.value.slice(0, 80); $('cap').textContent = doc.steps[cur].note; $('data').value = JSON.stringify(serial()); store(); });
+$('labels').onchange = () => ui();
+$('ghost').onchange = draw; $('grid').onchange = draw;
+$('people').addEventListener('click', e => {
+  const i = e.target.dataset.rm; if (i === undefined) return;
+  commit(); doc.people.splice(+i, 1); doc.steps.forEach(s => s.feet.splice(+i, 1)); sel = null; ui();
+});
+$('addPerson').onclick = () => {
+  if (doc.people.length >= COLORS.length) return say(`Up to ${COLORS.length} practitioners.`);
+  commit();
+  const n = doc.people.length, used = new Set(doc.people.map(p => p.color)), color = COLORS.find(c => !used.has(c)) || COLORS[n % COLORS.length];
+  let top = -Infinity, bot = Infinity;
+  for (const s of doc.steps) for (const pf of s.feet) for (const f of [pf.L, pf.R]) { top = Math.max(top, f.y); bot = Math.min(bot, f.y); }
+  const down = n % 2 === 1, y = down ? top + 40 : bot - 40;      // new person faces the group along the line
+  const hasUke = doc.people.some(p => p.role === 'uke');
+  doc.people.push(hasUke ? person(`Person ${n + 1}`, color, 'other') : person('Uke', ROLES.uke.color, 'uke'));
+  const pair = down ? { L: F(0, y, 180), R: F(-5, y + 60, 250) } : { L: F(0, y, 0), R: F(5, y - 60, 70) };
+  doc.steps.forEach(s => s.feet.push(clone(pair)));
+  ui(); fit();
+};
+$('presets').innerHTML = Object.keys(PRESETS).map(n => `<button data-p="${n}">${n}</button>`).join('');
+$('presets').addEventListener('click', e => { const n = e.target.dataset.p; if (!n) return; commit(); const d = PRESETS[n](); cur = d.steps.length - 1; load(d); fit(); });
+$('undo').onclick = () => { if (!hist.length) return; fut.push(JSON.stringify(doc)); load(JSON.parse(hist.pop())); };
+$('redo').onclick = () => { if (!fut.length) return; hist.push(JSON.stringify(doc)); load(JSON.parse(fut.pop())); };
+$('clear').onclick = () => { commit(); cur = 0; load({ people: [person('Nage', COLORS[0])], steps: [{ feet: [{ L: F(-12, 0, 0), R: F(12, 0, 0) }], arrows: [] }] }); fit(); };
+$('px').addEventListener('input', e => { view.px = +e.target.value; $('pxO').textContent = e.target.value; resize(); });
+
+function fit() {
+  const { x0, x1, y0, y1 } = bounds();
+  const r = stage.getBoundingClientRect(), pad = 25;
+  view.cx = 0; view.cy = (y0 + y1) / 2;
+  const spanX = 2 * Math.max(Math.abs(x0), Math.abs(x1)) + 2 * pad, spanY = y1 - y0 + 2 * pad;
+  view.scale = Math.max(.8, Math.min(5, Math.min(r.width / spanX, (r.height - 60) / spanY)));
+  draw();
+}
+$('fit').onclick = fit;
+
+/* ---------- Pointer ---------- */
+let drag = null;
+function local(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+function hitArrow(wx, wy) {
+  const list = doc.steps[cur].arrows, tol = Math.max(4, 8 / view.scale);
+  for (let i = list.length - 1; i >= 0; i--) if (curve(list[i], 40).some(p => Math.hypot(p.x - wx, p.y - wy) < tol)) return i;
+  return -1;
+}
+function hitFoot(wx, wy) {
+  for (let p = doc.people.length - 1; p >= 0; p--) for (const s of ['R', 'L']) {
+    const f = feetAt(cur, p)[s], a = f.a * Math.PI / 180, dx = wx - f.x, dy = wy - f.y;
+    const u = dx * Math.cos(a) - dy * Math.sin(a), v = dx * Math.sin(a) + dy * Math.cos(a);
+    if (Math.abs(u) < 7 && v > -13.5 && v < 14.5) return { p, f: s };
+  }
+  return null;
+}
+const snapOn = () => $('snap').checked;
+stage.addEventListener('pointerdown', e => {
+  if (playT !== null) return;
+  stage.setPointerCapture(e.pointerId);
+  const [wx, wy] = toWorld(...local(e));
+  if (arrowMode) { drawing = { x0: wx, y0: wy, x1: wx, y1: wy, bend: 0, style: 'path' }; drag = { mode: 'draw' }; return; }
+  if (sel) {
+    const f = feetAt(cur, sel.p)[sel.f], h = handlePos(f);
+    if (Math.hypot(wx - h.x, wy - h.y) < Math.max(6, 10 / view.scale * 2)) { commit(); drag = { mode: 'turn', f }; stage.classList.add('dragging'); return; }
+  }
+  const hit = hitFoot(wx, wy);
+  const ah = hit ? -1 : hitArrow(wx, wy);
+  if (ah >= 0) {
+    selA = ah; sel = null; commit();
+    const ar = doc.steps[cur].arrows[ah];
+    drag = { mode: 'arrow', ar, sx: wx, sy: wy, o: { ...ar }, moved: false };
+    ui(); stage.classList.add('dragging'); return;
+  }
+  if (hit) {
+    sel = hit; selA = null; commit();
+    const f = feetAt(cur, hit.p)[hit.f];
+    drag = { mode: 'move', f, ox: f.x - wx, oy: f.y - wy, x0: f.x, y0: f.y };
+    ui();
+  } else drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, cx: view.cx, cy: view.cy, moved: false };
+  stage.classList.add('dragging');
+});
+stage.addEventListener('pointermove', e => {
+  const [wx, wy] = toWorld(...local(e));
+  if (!drag) { stage.style.cursor = arrowMode ? 'crosshair' : (hitFoot(wx, wy) || hitArrow(wx, wy) >= 0) ? 'move' : ''; return; }
+  if (drag.mode === 'draw') { drawing.x1 = wx; drawing.y1 = wy; draw(); return; }
+  if (drag.mode === 'arrow') {
+    const dx = wx - drag.sx, dy = wy - drag.sy, o = drag.o; drag.moved = true;
+    Object.assign(drag.ar, { x0: o.x0 + dx, y0: o.y0 + dy, x1: o.x1 + dx, y1: o.y1 + dy }); draw(); return;
+  }
+  if (drag.mode === 'pan') {
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    view.cx = drag.cx - dx / view.scale; view.cy = drag.cy + dy / view.scale; draw(); return;
+  }
+  const f = drag.f;
+  if (drag.mode === 'move') {
+    let x = wx + drag.ox, y = wy + drag.oy; if (snapOn()) { x = Math.round(x / 5) * 5; y = Math.round(y / 5) * 5; }
+    f.x = x; f.y = y;
+  } else {
+    let a = Math.atan2(wx - f.x, wy - f.y) * 180 / Math.PI;      // 0 = up the page, clockwise
+    if (snapOn()) a = Math.round(a / 15) * 15;
+    a += Math.round((f.a - a) / 360) * 360;                      // keep the turn continuous
+    f.a = a;
+  }
+  selUI(); draw();
+});
+const end = () => {
+  if (!drag) return;
+  if (drag.mode === 'draw') {
+    if (Math.hypot(drawing.x1 - drawing.x0, drawing.y1 - drawing.y0) > 8) { commit(); doc.steps[cur].arrows.push(drawing); selA = doc.steps[cur].arrows.length - 1; arrowMode = false; }
+    drawing = null; drag = null; ui(); return;
+  }
+  if (drag.mode === 'arrow' && !drag.moved) hist.pop();
+  if (drag.mode === 'pan' && !drag.moved) { sel = null; selA = null; }
+  if (drag.mode === 'move' && drag.f.x === drag.x0 && drag.f.y === drag.y0) hist.pop();
+  drag = null; stage.classList.remove('dragging'); ui();
+};
+stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+stage.addEventListener('wheel', e => { e.preventDefault(); view.scale = Math.max(.6, Math.min(8, view.scale * Math.exp(-e.deltaY * .0015))); draw(); }, { passive: false });
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if ((t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text')) || (t.tagName === 'INPUT' && !t.type)) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? $('redo') : $('undo')).onclick(); return; }
+  if (e.key === 'Escape') { sel = null; selA = null; arrowMode = false; ui(); $('modal').classList.remove('open'); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && selA !== null && t.type !== 'range') { e.preventDefault(); commit(); doc.steps[cur].arrows.splice(selA, 1); selA = null; ui(); return; }
+  if (!sel || t.type === 'range') return;
+  const f = feetAt(cur, sel.p)[sel.f], st = e.shiftKey ? 1 : 5;
+  const moves = { ArrowLeft: () => f.x -= st, ArrowRight: () => f.x += st, ArrowUp: () => f.y += st, ArrowDown: () => f.y -= st, q: () => f.a -= 15, e: () => f.a += 15, Q: () => f.a -= 15, E: () => f.a += 15 };
+  if (moves[e.key]) { e.preventDefault(); if (!e.repeat) commit(); moves[e.key](); ui(); }
+});
+
+/* ---------- Playback ---------- */
+$('play').onclick = () => {
+  if (playT !== null || doc.steps.length < 2) return;
+  const back = cur; sel = null; cur = 1; playT = 0; $('play').classList.add('on');
+  let last = performance.now();
+  const tick = now => {
+    playT += (now - last) / 1000; last = now;
+    if (playT >= 1) {
+      if (cur < doc.steps.length - 1) { cur++; playT = 0; }
+      else { playT = null; cur = Math.max(back, 0); $('play').classList.remove('on'); ui(); return; }
+    }
+    $('stepTag').textContent = `Step ${cur + 1} of ${doc.steps.length}`;
+    $('cap').textContent = $('labels').checked ? doc.steps[cur].note || '' : '';
+    draw(); requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+
+/* ---------- Data and export ---------- */
+const r1 = n => Math.round(n * 10) / 10;
+const sf = f => ({ x: r1(f.x), y: r1(f.y), a: r1(f.a) });
+function serial() {
+  return { format: 'possability-footwork', version: 1, attack: doc.attack, people: doc.people.map(p => ({ name: p.name, color: p.color, role: p.role })),
+    steps: doc.steps.map(s => ({ note: s.note || '', feet: s.feet.map(pf => ({ L: sf(pf.L), R: sf(pf.R) })),
+      arrows: s.arrows.map(a => ({ x0: r1(a.x0), y0: r1(a.y0), x1: r1(a.x1), y1: r1(a.y1), bend: r1(a.bend), style: a.style })) })) };
+}
+function parse(o) {
+  if (!o || o.format !== 'possability-footwork' || !Array.isArray(o.people) || !Array.isArray(o.steps) || !o.people.length || !o.steps.length) throw new Error('bad');
+  const num = v => { const n = Number(v); if (!Number.isFinite(n)) throw new Error('bad'); return n; };
+  const ff = f => F(num(f.x), num(f.y), num(f.a));
+  const people = o.people.slice(0, COLORS.length).map((p, i) => person(String(p.name || `Person ${i + 1}`).slice(0, 30), /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : COLORS[i], ROLES[p.role] ? p.role : undefined));
+  const steps = o.steps.map(s => ({ note: typeof s.note === 'string' ? s.note.slice(0, 80) : '', feet: people.map((_, i) => ({ L: ff(s.feet[i].L), R: ff(s.feet[i].R) })),
+    arrows: (Array.isArray(s.arrows) ? s.arrows : []).map(a => ({ x0: num(a.x0), y0: num(a.y0), x1: num(a.x1), y1: num(a.y1), bend: num(a.bend || 0), style: a.style === 'attack' ? 'attack' : 'path' })) }));
+  return { people, steps, attack: ['down', 'up', 'off'].includes(o.attack) ? o.attack : 'down' };
+}
+const say = t => { $('msg').textContent = t; clearTimeout(say.t); say.t = setTimeout(() => $('msg').textContent = '', 3500); };
+$('copy').onclick = async () => {
+  const t = JSON.stringify(serial(), null, 1); $('data').value = t;
+  try { await navigator.clipboard.writeText(t); say('Diagram copied to the clipboard.'); } catch { $('data').select(); say('Select the text above and copy it.'); }
+};
+$('load').onclick = () => { try { const d = parse(JSON.parse($('data').value)); commit(); cur = 0; load(d); fit(); say('Diagram loaded.'); } catch { say('That text is not a Possability diagram.'); } };
+
+let downloads = null;
+try { if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { downloads = d; }).catch(() => {}); } catch {}
+let lastBlob = null;
+// Render chosen steps into one image, up to 4 per row, each with its step number and caption
+function renderSteps(list) {
+  const keep = [sel, selA, cur]; sel = null; selA = null;
+  const S = view.px * (list.length > 1 ? 1 : 2), cols = Math.min(4, list.length), rows = Math.ceil(list.length / cols), pw = W * S, ph = H * S;
+  const out = document.createElement('canvas'); out.width = pw * cols; out.height = ph * rows;
+  const o = out.getContext('2d'); o.fillStyle = '#fff'; o.fillRect(0, 0, out.width, out.height); o.imageSmoothingEnabled = false;
+  list.forEach((i, n) => {
+    cur = i; draw();
+    const x0 = (n % cols) * pw, y0 = Math.floor(n / cols) * ph;
+    o.drawImage(cv, x0, y0, pw, ph);
+    overlay(o, S, { stepNo: i, x0, y0 });
+    if (n % cols) { o.fillStyle = '#ddd'; o.fillRect(x0, y0, Math.max(1, S / 2), ph); }
+  });
+  [sel, selA, cur] = keep; draw();
+  return out;
+}
+async function deliver(out, name) {
+  lastBlob = await new Promise(r => out.toBlob(r, 'image/png'));
+  if (downloads) { try { await downloads.save({ filename: name, data: lastBlob }); say(`Saved ${name}.`); return; } catch {} }
+  $('modalImg').src = out.toDataURL('image/png'); $('modalNote').textContent = 'Right-click the picture and choose Save image, or copy it.';
+  $('modal').classList.add('open'); $('closeModal').focus();
+}
+$('png').onclick = () => deliver(renderSteps([cur]), `footwork-step-${cur + 1}.png`);
+$('pngAll').onclick = () => { fit(); deliver(renderSteps(doc.steps.map((_, i) => i)), 'footwork-all-steps.png'); };
+$('copyImg').onclick = async () => {
+  try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': lastBlob })]); $('modalNote').textContent = 'Image copied.'; }
+  catch { $('modalNote').textContent = 'Copying images is blocked here. Right-click the picture and choose Save image.'; }
+};
+$('closeModal').onclick = () => $('modal').classList.remove('open');
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') $('modal').classList.remove('open'); });
+
+/* ---------- Start ---------- */
+let saved = null;
+try { saved = parse(JSON.parse(localStorage.getItem('possability-footwork'))); } catch {}
+doc = saved || PRESETS['Tenkan']();
+doc.attack ||= 'down'; doc.steps.forEach(s => { s.arrows ||= []; s.note ||= ''; });
+cur = doc.steps.length - 1;
+const ro = new ResizeObserver(() => resize()); ro.observe(stage);
+resize(); fit(); ui();
+window.possability = { get doc() { return doc; }, serial, parse, view, setStep: v => { cur = v; ui(); }, select: s => { sel = s; ui(); }, preset: n => $('presets').querySelector(`[data-p="${n}"]`).click() };
+}
+</script>
+</body>
+</html>

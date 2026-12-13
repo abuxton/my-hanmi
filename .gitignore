@@ -1,0 +1,14 @@
+# Reference images, some third-party: keep local, never commit
+references/
+
+# Agent scratch space
+tmp/
+
+# macOS
+.DS_Store
+._*
+
+# Editors
+.vscode/
+.idea/
+*.swp
