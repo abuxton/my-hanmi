@@ -8,6 +8,7 @@ Notable changes to this project are listed here. The format follows
 
 ### Added
 
+- GitHub icon in the side panel's top bar, linking to the source repository.
 - Four paired technique presets: Ikkyo omote and Ikkyo ura (shomen uchi),
   Shiho nage omote and Kotegaeshi (gyaku hanmi katate dori).
 - Hanmi, a single-file browser tool for drawing aikido footwork diagrams:
