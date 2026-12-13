@@ -5,6 +5,8 @@ top-down, pixel-art footprints for each practitioner, laid out step by step,
 with motion arrows, an optional line of attack, and captions. The diagrams are
 reference art for an aikido card project.
 
+**Try it:** <https://abuxton.github.io/my-hanmi/>
+
 ![Tenkan footwork in Possability](docs/images/footwork-tenkan.png)
 
 ## Features
@@ -44,12 +46,15 @@ Desktop browsers come first; iPad support is planned.
 | Path | What it is |
 | --- | --- |
 | `index.html` | The footwork diagram app |
-| `archive/mannequin-3d.html` | An earlier experiment: a posable 3D pixel-art mannequin built on three.js (loaded from a CDN). Kept for reference, not maintained |
 | `docs/images/` | Screenshots and example exports used in this README |
 | `references/` | Local reference images. Git ignores this folder because some of them belong to other people |
 
-![The archived 3D mannequin experiment](docs/images/mannequin-3d.png)
+## Contributing
+
+Bug reports, preset ideas and pull requests are welcome. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for how to run, check and submit changes,
+and [CHANGELOG.md](CHANGELOG.md) for what has changed.
 
 ## Licence
 
-No licence has been chosen yet, so all rights are reserved for now.
+[MIT](LICENSE) © 2026 Adam Buxton

@@ -1,0 +1,16 @@
+# Normalise text files to LF in the repository
+* text=auto eol=lf
+
+*.html text diff=html
+*.css  text diff=css
+*.js   text
+*.md   text diff=markdown
+*.yml  text
+
+# Binary assets: never diff or convert line endings
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ico  binary
