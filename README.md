@@ -5,7 +5,7 @@ top-down, pixel-art footprints for each practitioner, laid out step by step,
 with motion arrows, an optional line of attack, and captions. The diagrams are
 reference art for an aikido card project.
 
-**Try it:** <https://abuxton.github.io/my-hanmi/>
+**Try it:** <https://blog.abcdevelopment.co.uk/my-hanmi/>
 
 ![Tenkan footwork in Possability](docs/images/footwork-tenkan.png)
 

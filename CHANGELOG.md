@@ -14,7 +14,7 @@ Notable changes to this project are listed here. The format follows
   redo, PNG export, copy and paste as text, and local-storage persistence.
 - MIT licence, contributor guide, issue and pull request templates,
   `.editorconfig` and `.gitattributes`.
-- GitHub Pages site at <https://abuxton.github.io/my-hanmi/>, served from
+- GitHub Pages site at <https://blog.abcdevelopment.co.uk/my-hanmi/>, served from
   `main` with Jekyll disabled (`.nojekyll`).
 
 ### Removed
