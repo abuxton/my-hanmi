@@ -97,6 +97,24 @@ try {
     await page.waitForTimeout(400);
   });
 
+  await check('canvas play button: shown for multi-step diagrams, plays and stops', async () => {
+    await page.click('#reset');
+    expect(await page.isHidden('#canvasPlay'), 'play button shows for a one-step diagram');
+    const pair = presets.find(p => /ikkyo/i.test(p)) || presets.at(-1);
+    await page.click(`#presets button[data-p="${pair}"]`);
+    expect(await page.isVisible('#canvasPlay'), 'no play button on the canvas for a multi-step diagram');
+    await page.click('#canvasPlay');
+    expect(await page.getAttribute('#canvasPlay', 'aria-label') === 'Stop playing', 'button did not switch to stop');
+    expect(await app(() => hanmi.doc.steps.length) > 1 && (await page.textContent('#play')).includes('Stop'), 'side panel button not in sync');
+    expect(!(await page.textContent('#selBox')).includes('foot,'), 'pressing the button selected a foot');
+    await page.click('#canvasPlay');
+    expect(await page.getAttribute('#canvasPlay', 'aria-label') === 'Play the steps', 'second press did not stop playback');
+    await page.click('#canvasPlay');                                  // start again, then load another example mid-play
+    await page.click(`#presets button[data-p="${presets[0]}"]`);
+    await page.waitForTimeout(150);
+    expect(await page.getAttribute('#canvasPlay', 'aria-label') === 'Play the steps', 'loading an example did not stop playback');
+  });
+
   await check('attack line switches between down, up and none', async () => {
     for (const [id, v] of [['atkUp', 'up'], ['atkOff', 'off'], ['atkDown', 'down']]) {
       await page.click(`#${id}`);
