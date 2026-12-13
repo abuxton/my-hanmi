@@ -27,6 +27,8 @@ reference art for an aikido card project.
 - Play through the steps, undo and redo.
 - Export the current step, or every step side by side, as a PNG. Copy the
   image, or copy the diagram as text and paste it back in later.
+- Copy a link that opens the diagram in any browser. The diagram travels in
+  the link itself, so nothing is uploaded anywhere.
 - Work is kept in the browser's local storage between visits.
 
 ![Shomen irimi nage, exported as one PNG](docs/images/shomen-irimi-nage-steps.png)

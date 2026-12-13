@@ -34,6 +34,7 @@ There are no automated tests yet. Before opening a pull request:
 - Drag, turn and snap feet, add and remove steps, and try undo and redo.
 - Export a single step and all steps as PNG and check the output.
 - Use "Copy diagram", reload, and bring it back with "Load pasted diagram".
+- Use "Copy link to this diagram" and open the link in a private window.
 - Check both light and dark mode.
 - Watch the browser console for errors.
 
