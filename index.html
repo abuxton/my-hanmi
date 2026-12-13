@@ -18,7 +18,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Schibsted Grotesk",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 330px;overflow:hidden}
-#stage{position:relative;background:#fff;overflow:hidden;touch-action:none;cursor:grab}
+#stage{position:relative;background:#fff;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,input,select,textarea,summary,label,a{touch-action:manipulation}
 #stage.dragging{cursor:grabbing}
 #ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -89,6 +90,19 @@ textarea{width:100%;height:72px;font:12px/1.3 ui-monospace,monospace;border:1px 
 #modal.open{display:grid}
 #modal>div{background:var(--panel);padding:16px;border-radius:6px;max-width:min(900px,100%);max-height:100%;overflow:auto}
 #modal img{display:block;max-width:100%;border:1px solid var(--line);image-rendering:pixelated;margin:10px 0}
+/* Touch screens: 44 px targets (Apple's guideline) and 16 px input text so iOS doesn't zoom on focus */
+@media(pointer:coarse){
+  button,.bar button,#steps button{min-height:44px}
+  #steps button{min-width:48px}
+  .gh{width:44px;height:44px}
+  .person{grid-template-columns:18px minmax(0,1fr) 92px 44px}
+  .person input,.person select,.person button{height:44px}
+  #note,.person input,.person select,textarea{font-size:16px}
+  #note{min-height:44px}
+  .slim{min-height:40px}
+  .tog{min-height:36px}
+  summary{padding:14px 0 12px}
+}
 @media(max-width:820px){body{grid-template-columns:1fr;grid-template-rows:65vh auto;overflow:auto}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}#hint{display:none}#cap{bottom:12px;font-size:16px}}
 </style>
 </head>
@@ -121,7 +135,7 @@ textarea{width:100%;height:72px;font:12px/1.3 ui-monospace,monospace;border:1px 
   </details>
 
   <details open data-sec="arrows"><summary>Arrows</summary>
-    <p class="muted">Feet that move get a dotted path arrow automatically. Click an arrow on the canvas to edit it.</p>
+    <p class="muted">Feet that move get a dotted path arrow automatically. Select an arrow on the canvas to edit it.</p>
     <button id="drawArrow" class="wide">Draw an arrow</button>
     <div id="arrowBox"></div>
     <div class="field"><span>Attack line</span>
@@ -296,6 +310,7 @@ function inFoot(u, v) {
 /* ---------- View: draw into a small canvas, CSS scales it up with hard pixels ---------- */
 const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
 const view = { cx: 0, cy: 15, scale: 2.4, px: 3 };  // scale = screen px per cm
+const touchUI = matchMedia('(pointer: coarse)');      // a touch screen is the main pointer
 let W = 1, H = 1, img = null;
 function resize() {
   const r = stage.getBoundingClientRect();
@@ -521,7 +536,7 @@ function arrowUI() {
 }
 function selUI() {
   const box = $('selBox');
-  if (!sel) { box.innerHTML = '<p class="muted">Click a foot on the canvas to select it.</p>'; return; }
+  if (!sel) { box.innerHTML = `<p class="muted">${touchUI.matches ? 'Tap' : 'Click'} a foot on the canvas to select it.</p>`; return; }
   const f = feetAt(cur, sel.p)[sel.f];
   box.innerHTML = `<p></p>
   <div class="slim"><label for="sx">Across</label><input type="range" id="sx" min="-150" max="150" value="${Math.round(f.x)}"><output id="sxO">${Math.round(f.x)}</output></div>
@@ -596,31 +611,59 @@ $('fit').onclick = fit;
 /* ---------- Pointer ---------- */
 let drag = null;
 function local(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
-function hitArrow(wx, wy) {
-  const list = doc.steps[cur].arrows, tol = Math.max(4, 8 / view.scale);
+// Fingers are less precise than a mouse: touch and pen get about 12 px of extra hit margin
+const slack = e => e && e.pointerType && e.pointerType !== 'mouse' ? 12 / view.scale : 0;
+function hitArrow(wx, wy, m = 0) {
+  const list = doc.steps[cur].arrows, tol = Math.max(4, 8 / view.scale) + m;
   for (let i = list.length - 1; i >= 0; i--) if (curve(list[i], 40).some(p => Math.hypot(p.x - wx, p.y - wy) < tol)) return i;
   return -1;
 }
-function hitFoot(wx, wy) {
+function hitFoot(wx, wy, m = 0) {
   for (let p = doc.people.length - 1; p >= 0; p--) for (const s of ['R', 'L']) {
     const f = feetAt(cur, p)[s], a = f.a * Math.PI / 180, dx = wx - f.x, dy = wy - f.y;
     const u = dx * Math.cos(a) - dy * Math.sin(a), v = dx * Math.sin(a) + dy * Math.cos(a);
-    if (Math.abs(u) < 7 && v > -13.5 && v < 14.5) return { p, f: s };
+    if (Math.abs(u) < 7 + m && v > -13.5 - m && v < 14.5 + m) return { p, f: s };
   }
   return null;
 }
 const snapOn = () => $('snap').checked;
+/* Two fingers on the canvas pinch to zoom and pan around their midpoint. A drag that was
+   already under way is cancelled and put back, so a pinch never moves a foot. */
+const pointers = new Map();                                     // pointerId -> latest clientX/Y
+let pinch = null;
+const zoomLimit = s => Math.max(.6, Math.min(8, s));
+// Keep world point (wx, wy) under screen point pt while changing the scale
+function anchor(wx, wy, pt) { const [sx, sy] = local(pt); view.cx = wx - (sx - W / 2) / k(); view.cy = wy + (sy - H / 2) / k(); }
+function zoomAt(pt, scale) { const [wx, wy] = toWorld(...local(pt)); view.scale = zoomLimit(scale); anchor(wx, wy, pt); draw(); }
+const pair2 = () => { const [a, b] = [...pointers.values()]; return { mid: { clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 }, dist: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)) }; };
+function cancelDrag() {
+  if (!drag) return;
+  if (drag.mode === 'move') { drag.f.x = drag.x0; drag.f.y = drag.y0; hist.pop(); }
+  else if (drag.mode === 'turn') { drag.f.a = drag.a0; hist.pop(); }
+  else if (drag.mode === 'arrow') { Object.assign(drag.ar, drag.o); hist.pop(); }
+  else if (drag.mode === 'draw') drawing = null;
+  drag = null;
+}
+function startPinch() {
+  cancelDrag();
+  const { mid, dist } = pair2();
+  pinch = { dist, scale: view.scale, at: toWorld(...local(mid)) };
+  stage.classList.add('dragging'); ui();
+}
 stage.addEventListener('pointerdown', e => {
   if (playT !== null) return;
   stage.setPointerCapture(e.pointerId);
-  const [wx, wy] = toWorld(...local(e));
+  pointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+  if (pointers.size === 2) return startPinch();
+  if (pointers.size > 2 || pinch) return;
+  const [wx, wy] = toWorld(...local(e)), m = slack(e);
   if (arrowMode) { drawing = { x0: wx, y0: wy, x1: wx, y1: wy, bend: 0, style: 'path' }; drag = { mode: 'draw' }; return; }
   if (sel) {
     const f = feetAt(cur, sel.p)[sel.f], h = handlePos(f);
-    if (Math.hypot(wx - h.x, wy - h.y) < Math.max(6, 10 / view.scale * 2)) { commit(); drag = { mode: 'turn', f }; stage.classList.add('dragging'); return; }
+    if (Math.hypot(wx - h.x, wy - h.y) < Math.max(6, (m ? 32 : 20) / view.scale)) { commit(); drag = { mode: 'turn', f, a0: f.a }; stage.classList.add('dragging'); return; }
   }
-  const hit = hitFoot(wx, wy);
-  const ah = hit ? -1 : hitArrow(wx, wy);
+  const hit = hitFoot(wx, wy, m);
+  const ah = hit ? -1 : hitArrow(wx, wy, m);
   if (ah >= 0) {
     selA = ah; sel = null; commit();
     const ar = doc.steps[cur].arrows[ah];
@@ -636,8 +679,15 @@ stage.addEventListener('pointerdown', e => {
   stage.classList.add('dragging');
 });
 stage.addEventListener('pointermove', e => {
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+  if (pinch) {
+    if (pointers.size < 2) return;
+    const { mid, dist } = pair2();
+    view.scale = zoomLimit(pinch.scale * dist / pinch.dist); anchor(...pinch.at, mid); draw(); return;
+  }
+  if (pointers.size > 1) return;
   const [wx, wy] = toWorld(...local(e));
-  if (!drag) { stage.style.cursor = arrowMode ? 'crosshair' : (hitFoot(wx, wy) || hitArrow(wx, wy) >= 0) ? 'move' : ''; return; }
+  if (!drag) { if (e.pointerType !== 'mouse') return; stage.style.cursor = arrowMode ? 'crosshair' : (hitFoot(wx, wy) || hitArrow(wx, wy) >= 0) ? 'move' : ''; return; }
   if (drag.mode === 'draw') { drawing.x1 = wx; drawing.y1 = wy; draw(); return; }
   if (drag.mode === 'arrow') {
     const dx = wx - drag.sx, dy = wy - drag.sy, o = drag.o; drag.moved = true;
@@ -670,8 +720,15 @@ const end = () => {
   if (drag.mode === 'move' && drag.f.x === drag.x0 && drag.f.y === drag.y0) hist.pop();
   drag = null; stage.classList.remove('dragging'); ui();
 };
-stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
-stage.addEventListener('wheel', e => { e.preventDefault(); view.scale = Math.max(.6, Math.min(8, view.scale * Math.exp(-e.deltaY * .0015))); draw(); }, { passive: false });
+const lift = e => {
+  pointers.delete(e.pointerId);
+  if (pinch) { if (pointers.size < 2) { pinch = null; drag = null; stage.classList.remove('dragging'); ui(); } return; }  // lifting one finger never restarts a drag
+  end();
+};
+stage.addEventListener('pointerup', lift); stage.addEventListener('pointercancel', lift);
+// Wheel and trackpad zoom around the cursor, like a pinch
+stage.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e, view.scale * Math.exp(-e.deltaY * .0015)); }, { passive: false });
+stage.addEventListener('gesturestart', e => e.preventDefault());   // Safari: stop the page zooming instead of the canvas
 document.addEventListener('keydown', e => {
   const t = e.target;
   if ((t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text')) || (t.tagName === 'INPUT' && !t.type)) return;
@@ -779,7 +836,7 @@ function renderSteps(list) {
 async function deliver(out, name) {
   lastBlob = await new Promise(r => out.toBlob(r, 'image/png'));
   if (downloads) { try { await downloads.save({ filename: name, data: lastBlob }); say(`Saved ${name}.`); return; } catch {} }
-  $('modalImg').src = out.toDataURL('image/png'); $('modalNote').textContent = 'Right-click the picture and choose Save image, or copy it.';
+  $('modalImg').src = out.toDataURL('image/png'); $('modalNote').textContent = touchUI.matches ? 'Press and hold the picture to save it, or copy it.' : 'Right-click the picture and choose Save image, or copy it.';
   $('modal').classList.add('open'); $('closeModal').focus();
 }
 $('png').onclick = () => deliver(renderSteps([cur]), `footwork-step-${cur + 1}.png`);
@@ -798,6 +855,7 @@ doc = saved || PRESETS['Tenkan']();
 doc.attack ||= 'down'; doc.steps.forEach(s => { s.arrows ||= []; s.note ||= ''; });
 cur = doc.steps.length - 1;
 const ro = new ResizeObserver(() => resize()); ro.observe(stage);
+if (touchUI.matches) $('hint').textContent = 'Drag a foot to move it. Tap a foot, then drag the red square to turn it. Drag empty space to pan, pinch to zoom.';
 resize(); fit(); ui();
 openHash();
 window.hanmi = window.possability = { get doc() { return doc; }, serial, parse, view, linkFor, setStep: v => { cur = v; ui(); }, select: s => { sel = s; ui(); }, preset: n => $('presets').querySelector(`[data-p="${n}"]`).click() };
