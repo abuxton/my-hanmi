@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something in Possability doesn't work as expected
+about: Something in Hanmi doesn't work as expected
 title: "fix: "
 labels: bug
 ---

@@ -1,13 +1,13 @@
 # my-hanmi
 
-**Possability** is a small browser tool for drawing aikido footwork diagrams:
+**Hanmi** is a small browser tool for drawing aikido footwork diagrams:
 top-down, pixel-art footprints for each practitioner, laid out step by step,
 with motion arrows, an optional line of attack, and captions. The diagrams are
 reference art for an aikido card project.
 
 **Try it:** <https://blog.abcdevelopment.co.uk/my-hanmi/>
 
-![Tenkan footwork in Possability](docs/images/footwork-tenkan.png)
+![Tenkan footwork in Hanmi](docs/images/footwork-tenkan.png)
 
 ## Features
 

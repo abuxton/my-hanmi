@@ -10,7 +10,7 @@ Notable changes to this project are listed here. The format follows
 
 - Four paired technique presets: Ikkyo omote and Ikkyo ura (shomen uchi),
   Shiho nage omote and Kotegaeshi (gyaku hanmi katate dori).
-- Possability, a single-file browser tool for drawing aikido footwork diagrams:
+- Hanmi, a single-file browser tool for drawing aikido footwork diagrams:
   pixel-art footprints, several practitioners, numbered steps with captions,
   motion and hand-drawn arrows, an attack line, 13 presets, playback, undo and
   redo, PNG export, copy and paste as text, and local-storage persistence.
@@ -18,6 +18,21 @@ Notable changes to this project are listed here. The format follows
   `.editorconfig` and `.gitattributes`.
 - GitHub Pages site at <https://blog.abcdevelopment.co.uk/my-hanmi/>, served from
   `main` with Jekyll disabled (`.nojekyll`).
+
+### Changed
+
+- Renamed the app from Possability to Hanmi. Saved work and copied diagrams
+  from earlier versions still load.
+- Reorganised the side panel: undo, redo and fit in a fixed top bar;
+  collapsible sections that remember their state; the attack line and arrow
+  style as segmented controls; examples grouped into footwork and pairs; all
+  export and sharing in one section; status messages pinned to the bottom.
+
+### Fixed
+
+- Practitioner rows no longer wrap the remove button onto its own line.
+- Slider values are no longer cut off at the panel edge.
+- On narrow screens the step caption no longer overlaps the help text.
 
 ### Removed
 
