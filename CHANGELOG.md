@@ -8,6 +8,8 @@ Notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Page description and Open Graph tags, with a social preview image, so
+  shared links show a title, summary and picture.
 - GitHub icon in the side panel's top bar, linking to the source repository.
 - Four paired technique presets: Ikkyo omote and Ikkyo ura (shomen uchi),
   Shiho nage omote and Kotegaeshi (gyaku hanmi katate dori).
@@ -31,6 +33,7 @@ Notable changes to this project are listed here. The format follows
 
 ### Fixed
 
+- Removed a leftover `claude:search` meta tag from the page head.
 - Practitioner rows no longer wrap the remove button onto its own line.
 - Slider values are no longer cut off at the panel edge.
 - On narrow screens the step caption no longer overlaps the help text.
