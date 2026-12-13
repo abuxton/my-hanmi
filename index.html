@@ -150,6 +150,7 @@ textarea{width:100%;height:72px;font:12px/1.3 ui-monospace,monospace;border:1px 
 
   <details open data-sec="export"><summary>Export and share</summary>
     <div class="cols2"><button id="png">Export this step</button><button id="pngAll">Export all steps</button></div>
+    <button id="copyLink" class="wide" title="A link that opens this diagram in any browser">Copy link to this diagram</button>
     <div class="cols2"><button id="copy">Copy diagram</button><button id="load">Load pasted</button></div>
     <textarea id="data" spellcheck="false" aria-label="Diagram data" placeholder="Paste a copied diagram here, then press Load pasted"></textarea>
   </details>
@@ -723,6 +724,37 @@ $('copy').onclick = async () => {
   const t = JSON.stringify(serial(), null, 1); $('data').value = t;
   try { await navigator.clipboard.writeText(t); say('Diagram copied to the clipboard.'); } catch { $('data').select(); say('Select the text above and copy it.'); }
 };
+/* ---------- Share links ----------
+   The diagram travels in the URL hash (#z= deflate-compressed, or #j= plain JSON where the
+   browser lacks CompressionStream), base64url-encoded. The hash is never sent to a server. */
+const b64u = bytes => { let t = ''; for (const c of bytes) t += String.fromCharCode(c); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const pipeBytes = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function linkFor(d) {
+  const json = new TextEncoder().encode(JSON.stringify(d)), base = location.href.split('#')[0];
+  if (typeof CompressionStream === 'function') return `${base}#z=${b64u(await pipeBytes(json, new CompressionStream('deflate-raw')))}`;
+  return `${base}#j=${b64u(json)}`;
+}
+async function fromHash(h) {
+  const m = /^#([zj])=([A-Za-z0-9_-]+)$/.exec(h); if (!m) throw new Error('bad');
+  let bytes = unb64u(m[2]);
+  if (m[1] === 'z') bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
+  return parse(JSON.parse(new TextDecoder().decode(bytes)));
+}
+// Open a diagram from the link, keeping the previous work one Undo away, then clear the hash
+// so reloading the page keeps any edits instead of reopening the original link.
+async function openHash() {
+  if (!/^#[zj]=/.test(location.hash)) return;
+  try { const d = await fromHash(location.hash); commit(); cur = 0; load(d); fit(); say('Opened the diagram from the link. Undo goes back to your own work.'); }
+  catch { say('That link’s diagram couldn’t be read, so your saved work is shown.'); }
+  history.replaceState(null, '', location.pathname + location.search);
+}
+addEventListener('hashchange', openHash);
+$('copyLink').onclick = async () => {
+  let url; try { url = await linkFor(serial()); } catch { return say('Couldn’t make a link in this browser.'); }
+  try { await navigator.clipboard.writeText(url); say('Link copied. Anyone who opens it sees this diagram.'); }
+  catch { $('data').value = url; $('data').select(); say('Select the link above and copy it.'); }
+};
 $('load').onclick = () => { try { const d = parse(JSON.parse($('data').value)); commit(); cur = 0; load(d); fit(); say('Diagram loaded.'); } catch { say('That text is not a Hanmi diagram.'); } };
 
 let downloads = null;
@@ -767,7 +799,8 @@ doc.attack ||= 'down'; doc.steps.forEach(s => { s.arrows ||= []; s.note ||= ''; 
 cur = doc.steps.length - 1;
 const ro = new ResizeObserver(() => resize()); ro.observe(stage);
 resize(); fit(); ui();
-window.hanmi = window.possability = { get doc() { return doc; }, serial, parse, view, setStep: v => { cur = v; ui(); }, select: s => { sel = s; ui(); }, preset: n => $('presets').querySelector(`[data-p="${n}"]`).click() };
+openHash();
+window.hanmi = window.possability = { get doc() { return doc; }, serial, parse, view, linkFor, setStep: v => { cur = v; ui(); }, select: s => { sel = s; ui(); }, preset: n => $('presets').querySelector(`[data-p="${n}"]`).click() };
 }
 </script>
 </body>

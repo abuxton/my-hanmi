@@ -8,6 +8,9 @@ Notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Copy link: a shareable link that opens the current diagram, with the
+  diagram compressed into the URL hash so nothing is sent to a server
+  ([#1](https://github.com/abuxton/my-hanmi/issues/1)).
 - Page description and Open Graph tags, with a social preview image, so
   shared links show a title, summary and picture.
 - GitHub icon in the side panel's top bar, linking to the source repository.
