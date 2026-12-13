@@ -25,7 +25,13 @@ button,input,select,textarea,summary,label,a{touch-action:manipulation}
 #cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 #hud{position:absolute;left:14px;top:12px;font:12px/1.2 Silkscreen,monospace;color:#111;pointer-events:none}
 #hud b{font-size:26px;display:block;letter-spacing:1px}
-#stepTag{position:absolute;right:14px;top:14px;font:15px Silkscreen,monospace;background:#111;color:#fff;padding:6px 10px;pointer-events:none}
+#corner{position:absolute;right:14px;top:14px;display:flex;gap:6px;align-items:stretch}
+#stepTag{font:15px Silkscreen,monospace;background:#111;color:#fff;padding:6px 10px;pointer-events:none}
+#canvasPlay{display:grid;place-items:center;min-height:0;width:34px;padding:0;border:0;border-radius:0;background:#111;color:#fff}
+#canvasPlay:hover{background:var(--acc)}
+#canvasPlay[hidden]{display:none}
+#canvasPlay svg{width:14px;height:14px;fill:currentColor;shape-rendering:crispEdges}
+@media(pointer:coarse){#canvasPlay{width:44px;min-height:44px}#canvasPlay svg{width:18px;height:18px}}
 #cap{position:absolute;left:14px;right:14px;bottom:52px;font:600 18px "Schibsted Grotesk",sans-serif;color:#111;pointer-events:none;text-align:center}
 #hint{position:absolute;left:14px;bottom:12px;right:14px;font-size:13px;color:#6b655e;pointer-events:none}
 aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:0 16px 16px;display:flex;flex-direction:column}
@@ -112,7 +118,10 @@ textarea{width:100%;height:72px;font:12px/1.3 ui-monospace,monospace;border:1px 
 <main id="stage">
   <canvas id="cv"></canvas><canvas id="ov"></canvas>
   <div id="hud"><b>Hanmi</b>footwork</div>
-  <div id="stepTag">Step 1</div>
+  <div id="corner">
+    <button id="canvasPlay" hidden aria-label="Play the steps" title="Play the steps"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0h2v8H1zM3 1h2v6H3zM5 2h1v4H5zM6 3h1v2H6z"/></svg></button>
+    <div id="stepTag">Step 1</div>
+  </div>
   <div id="cap"></div>
   <div id="hint">Drag a foot to move it. Click an arrow to bend or delete it. Drag the red square in front of a selected foot to turn it, or press Q and E. Drag empty space to pan, scroll to zoom.</div>
 </main>
@@ -296,7 +305,7 @@ function fromPreset(p) {
 // Examples are shown in groups: solo footwork, stances, then one group per attack
 const presetGroup = p => p.kind === 'footwork' ? 'Footwork' : p.attack || 'Stances';
 const PRESETS = Object.fromEntries(PRESET_DATA.map(p => [p.name, () => fromPreset(p)]));
-const load = d => { doc = d; doc.attack ||= 'down'; doc.steps.forEach(s => { s.arrows ||= []; s.note ||= ''; }); doc.people.forEach(p => { if (!ROLES[p.role]) p.role = person(p.name).role; }); selA = null; cur = Math.max(0, Math.min(cur, doc.steps.length - 1)); sel = null; ui(); };
+const load = d => { stopPlay(); doc = d; doc.attack ||= 'down'; doc.steps.forEach(s => { s.arrows ||= []; s.note ||= ''; }); doc.people.forEach(p => { if (!ROLES[p.role]) p.role = person(p.name).role; }); selA = null; cur = Math.max(0, Math.min(cur, doc.steps.length - 1)); sel = null; ui(); };
 const commit = () => { hist.push(JSON.stringify(doc)); if (hist.length > 150) hist.shift(); fut.length = 0; };
 const store = () => { try { localStorage.setItem('possability-footwork', JSON.stringify(serial())); } catch {} };
 
@@ -501,6 +510,7 @@ function ui() {
   $('delStep').disabled = doc.steps.length < 2;
   $('play').disabled = doc.steps.length < 2;
   $('stepTag').textContent = `Step ${cur + 1} of ${doc.steps.length}`;
+  $('canvasPlay').hidden = doc.steps.length < 2;
   $('cap').textContent = $('labels').checked ? (doc.steps[cur].note || '') : '';
   if (document.activeElement !== $('note')) $('note').value = doc.steps[cur].note || '';
   $('people').innerHTML = '';
@@ -735,7 +745,7 @@ document.addEventListener('keydown', e => {
   const t = e.target;
   if ((t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text')) || (t.tagName === 'INPUT' && !t.type)) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? $('redo') : $('undo')).onclick(); return; }
-  if (e.key === 'Escape') { sel = null; selA = null; arrowMode = false; ui(); $('modal').classList.remove('open'); return; }
+  if (e.key === 'Escape') { stopPlay(); sel = null; selA = null; arrowMode = false; ui(); $('modal').classList.remove('open'); return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && selA !== null && t.type !== 'range') { e.preventDefault(); commit(); doc.steps[cur].arrows.splice(selA, 1); selA = null; ui(); return; }
   if (!sel || t.type === 'range') return;
   const f = feetAt(cur, sel.p)[sel.f], st = e.shiftKey ? 1 : 5;
@@ -744,22 +754,40 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Playback ---------- */
-$('play').onclick = () => {
-  if (playT !== null || doc.steps.length < 2) return;
-  const back = cur; sel = null; cur = 1; playT = 0; $('play').classList.add('on');
+// Both Play buttons (side panel and canvas corner) start playback, and stop it while it runs
+const PLAY_ICON = '<path d="M1 0h2v8H1zM3 1h2v6H3zM5 2h1v4H5zM6 3h1v2H6z"/>', STOP_ICON = '<path d="M1 1h6v6H1z"/>';
+let playBack = 0, playFrame = 0;
+function setPlaying(on) {
+  $('play').classList.toggle('on', on); $('play').textContent = on ? '■ Stop' : '▶ Play';
+  const b = $('canvasPlay'); b.querySelector('svg').innerHTML = on ? STOP_ICON : PLAY_ICON;
+  b.setAttribute('aria-label', on ? 'Stop playing' : 'Play the steps'); b.title = b.getAttribute('aria-label');
+}
+function stopPlay() {
+  if (playT === null) return;
+  cancelAnimationFrame(playFrame); playT = null; cur = Math.max(playBack, 0); setPlaying(false); ui();
+}
+function togglePlay() {
+  if (playT !== null) return stopPlay();
+  if (doc.steps.length < 2) return;
+  playBack = cur; sel = null; cur = 1; playT = 0; setPlaying(true);
   let last = performance.now();
   const tick = now => {
+    if (cur >= doc.steps.length) return stopPlay();             // steps were deleted while playing
     playT += (now - last) / 1000; last = now;
     if (playT >= 1) {
       if (cur < doc.steps.length - 1) { cur++; playT = 0; }
-      else { playT = null; cur = Math.max(back, 0); $('play').classList.remove('on'); ui(); return; }
+      else return stopPlay();
     }
     $('stepTag').textContent = `Step ${cur + 1} of ${doc.steps.length}`;
     $('cap').textContent = $('labels').checked ? doc.steps[cur].note || '' : '';
-    draw(); requestAnimationFrame(tick);
+    draw(); playFrame = requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
-};
+  playFrame = requestAnimationFrame(tick);
+}
+$('play').onclick = togglePlay;
+$('canvasPlay').onclick = togglePlay;
+// The button sits on the canvas: keep its presses from starting a pan or selecting a foot
+$('canvasPlay').addEventListener('pointerdown', e => e.stopPropagation());
 
 /* ---------- Data and export ---------- */
 const r1 = n => Math.round(n * 10) / 10;

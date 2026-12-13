@@ -8,6 +8,8 @@ Notable changes to this project are listed here. The format follows
 
 ### Added
 
+- A play button on the canvas, beside the step counter, for diagrams with more
+  than one step. Both play buttons now also stop playback, and so does Escape.
 - Touch support: pinch to zoom and pan, bigger hit areas for fingers, 44 px
   controls and 16 px inputs on touch screens, and touch wording
   ([#2](https://github.com/abuxton/my-hanmi/issues/2)).
@@ -49,6 +51,8 @@ Notable changes to this project are listed here. The format follows
 
 ### Fixed
 
+- Loading an example or deleting steps while playing no longer leaves playback
+  pointing past the last step.
 - Removed a leftover `claude:search` meta tag from the page head.
 - Practitioner rows no longer wrap the remove button onto its own line.
 - Slider values are no longer cut off at the panel edge.
