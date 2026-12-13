@@ -80,6 +80,16 @@ try {
     expect(await app(() => hanmi.doc.steps.length) === n, 'Redo did not delete it again');
   });
 
+  await check('reset stance starts again, and undo brings the diagram back', async () => {
+    const pair = presets.find(p => /ikkyo/i.test(p)) || presets.at(-1);
+    await page.click(`#presets button[data-p="${pair}"]`);
+    const before = await app(() => JSON.stringify(hanmi.serial()));
+    await page.click('#reset');
+    expect(await app(() => hanmi.doc.people.length === 1 && hanmi.doc.steps.length === 1), 'reset did not leave one practitioner and one step');
+    await page.click('#undo');
+    expect(await app(() => JSON.stringify(hanmi.serial())) === before, 'undo did not bring the diagram back');
+  });
+
   await check('play runs through the steps', async () => {
     const pair = presets.find(p => /ikkyo/i.test(p)) || presets.at(-1);
     await page.click(`#presets button[data-p="${pair}"]`);
@@ -152,9 +162,11 @@ try {
       const bad = [...aside.querySelectorAll('button, input, select, output, textarea, p')]
         .filter(el => el.offsetParent && (el.getBoundingClientRect().right > right + 0.5 || (el.tagName === 'OUTPUT' && textSpills(el))))
         .map(el => el.id || el.textContent.trim().slice(0, 20) || el.tagName);
-      return { bad, scroll: aside.scrollWidth > aside.clientWidth };
+      const cut = [...aside.querySelectorAll('button')].filter(el => el.offsetParent && el.scrollWidth > el.clientWidth + 1).map(el => el.id || el.textContent.trim());
+      return { bad, cut, scroll: aside.scrollWidth > aside.clientWidth };
     });
     expect(!over.scroll && !over.bad.length, `overflowing: ${over.bad.join(', ') || 'side panel scrolls sideways'}`);
+    expect(!over.cut.length, `button labels cut off: ${over.cut.join(', ')}`);
     await shot('foot-selected');
     await app(() => hanmi.select(null));
   });
@@ -167,6 +179,86 @@ try {
     await shot('phone');
     await page.setViewportSize({ width: 1400, height: 900 });
   });
+
+  // ---- Touch: an emulated iPad-sized tablet, driven with real multi-finger touch events ----
+  const tabletCtx = await browser.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
+  const tablet = await tabletCtx.newPage();
+  tablet.on('pageerror', e => problems.push(`page error (tablet): ${e.message}`));
+  tablet.on('console', m => { if (m.type() === 'error') problems.push(`console error (tablet): ${m.text()}`); });
+  await tablet.goto(appUrl);
+  await tablet.waitForFunction(() => window.hanmi && document.querySelector('#presets button[data-p]'));
+  const cdp = await tabletCtx.newCDPSession(tablet);
+  const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+  const fingers = async (from, to, steps = 8) => {            // move one or more fingers from `from` to `to`
+    await touch('touchStart', from);
+    for (let i = 1; i <= steps; i++) await touch('touchMove', from.map(([x, y], j) => [x + (to[j][0] - x) * i / steps, y + (to[j][1] - y) * i / steps]));
+    await touch('touchEnd', []);
+    await tablet.waitForTimeout(50);
+  };
+  // Screen position of a practitioner's foot, from the view transform (screen px per cm)
+  const footAt = (p, f) => tablet.evaluate(([p, f]) => {
+    const r = document.getElementById('cv').getBoundingClientRect(), v = hanmi.view, ft = hanmi.doc.steps[hanmi.doc.steps.length - 1].feet[p][f];
+    return [r.left + r.width / 2 + (ft.x - v.cx) * v.scale, r.top + r.height / 2 - (ft.y - v.cy) * v.scale];
+  }, [p, f]);
+  const tState = () => tablet.evaluate(() => ({ doc: JSON.stringify(hanmi.serial()), scale: hanmi.view.scale, undo: document.getElementById('undo').disabled }));
+  const tabletPreset = presets.find(p => /tai no henko/i.test(p)) || presets.at(-1);
+
+  await check('touch: the app switches to touch wording', async () => {
+    expect(await tablet.evaluate(() => matchMedia('(pointer: coarse)').matches), 'emulated tablet is not a coarse pointer');
+    expect(/pinch to zoom/i.test(await tablet.textContent('#hint')), 'canvas help text does not mention pinch');
+  });
+
+  await check('touch: tapping a foot selects it', async () => {
+    await tablet.click(`#presets button[data-p="${tabletPreset}"]`);
+    const [x, y] = await footAt(1, 'L');
+    await fingers([[x, y]], [[x, y]], 1);
+    expect(/left foot/i.test(await tablet.textContent('#selBox')), 'no foot selected after a tap');
+  });
+
+  await check('touch: one finger drags a foot', async () => {
+    const [x, y] = await footAt(1, 'L');
+    const before = await tablet.evaluate(() => { const f = hanmi.doc.steps.at(-1).feet[1].L; return [f.x, f.y]; });
+    await fingers([[x, y]], [[x + 60, y]]);
+    const after = await tablet.evaluate(() => { const f = hanmi.doc.steps.at(-1).feet[1].L; return [f.x, f.y]; });
+    expect(after[0] > before[0] + 10 && Math.abs(after[1] - before[1]) <= 5, `foot did not follow the finger (${before} → ${after})`);   // ±5 cm: snapping
+  });
+
+  await check('touch: pinching zooms without moving anything', async () => {
+    const r = await tablet.evaluate(() => { const b = document.getElementById('cv').getBoundingClientRect(); return { x: b.left + 60, y: b.top + 120 }; });
+    const s0 = await tState();
+    await fingers([[r.x, r.y], [r.x + 40, r.y + 40]], [[r.x - 20, r.y - 20], [r.x + 120, r.y + 120]]);
+    const s1 = await tState();
+    expect(s1.scale > s0.scale * 1.5, `zoom went from ${s0.scale.toFixed(2)} to ${s1.scale.toFixed(2)}`);
+    expect(s1.doc === s0.doc, 'pinching changed the diagram');
+  });
+
+  await check('touch: a pinch that starts on a foot puts the foot back', async () => {
+    await tablet.click('#fit');
+    const [x, y] = await footAt(0, 'L');
+    const s0 = await tState();
+    await fingers([[x, y], [x + 80, y + 80]], [[x - 40, y - 40], [x + 160, y + 160]]);
+    const s1 = await tState();
+    expect(s1.doc === s0.doc, 'the foot under the first finger moved');
+    expect(s1.undo === s0.undo, 'the pinch left an undo entry behind');
+  });
+
+  await check('touch: controls are at least 44 px tall and nothing scrolls sideways', async () => {
+    const bar = await tablet.evaluate(() => { const b = document.querySelector('.bar'); return [...b.children].every(c => c.getBoundingClientRect().right <= b.getBoundingClientRect().right - 15.5); });
+    expect(bar, 'top bar buttons run past the panel edge');
+    const cut = await tablet.evaluate(() => [...document.querySelectorAll('aside button')].filter(el => el.offsetParent && el.scrollWidth > el.clientWidth + 1).map(el => el.id || el.textContent.trim()));
+    expect(!cut.length, `button labels cut off: ${cut.join(', ')}`);
+    const small = await tablet.evaluate(() => [...document.querySelectorAll('aside button, aside select, aside input:not([type=checkbox]):not([type=range]), .gh')]
+      .filter(el => el.offsetParent && el.getBoundingClientRect().height < 43.5).map(el => el.id || el.textContent.trim().slice(0, 16) || el.tagName));
+    expect(!small.length, `too small for a finger: ${small.join(', ')}`);
+    const font = await tablet.evaluate(() => Math.min(...[...document.querySelectorAll('#note, .person input, .person select, textarea')].map(el => parseFloat(getComputedStyle(el).fontSize))));
+    expect(font >= 16, `input text is ${font}px, iOS zooms the page below 16px`);
+    for (const [w, h] of [[1024, 768], [768, 1024]]) {
+      await tablet.setViewportSize({ width: w, height: h }); await tablet.waitForTimeout(150);
+      expect(!(await tablet.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)), `page scrolls sideways at ${w}×${h}`);
+      if (screenshots) await tablet.screenshot({ path: join(outDir, `tablet-${w}x${h}.png`) });
+    }
+  });
+  await tabletCtx.close();
 
   await check('no console or page errors', async () => {
     expect(!problems.length, problems.join('\n    '));

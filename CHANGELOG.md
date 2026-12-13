@@ -8,6 +8,9 @@ Notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Touch support: pinch to zoom and pan, bigger hit areas for fingers, 44 px
+  controls and 16 px inputs on touch screens, and touch wording
+  ([#2](https://github.com/abuxton/my-hanmi/issues/2)).
 - Smoke test (`npm test`): headless-browser checks of every preset, the main
   controls, side-panel layout and console errors
   ([#8](https://github.com/abuxton/my-hanmi/issues/8)).
@@ -30,6 +33,10 @@ Notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- "Start a blank diagram" is now **Reset stance**, on its own row in the
+  pinned top bar.
+- "Fit to feet" is now **Re-centre**.
+- Mouse-wheel and trackpad zoom now zoom around the cursor.
 - Presets are now plain data with attack, technique and variant metadata, and
   the Examples section groups them by attack. CONTRIBUTING.md documents the
   format ([#3](https://github.com/abuxton/my-hanmi/issues/3)).
