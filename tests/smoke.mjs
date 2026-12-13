@@ -80,6 +80,16 @@ try {
     expect(await app(() => hanmi.doc.steps.length) === n, 'Redo did not delete it again');
   });
 
+  await check('reset stance starts again, and undo brings the diagram back', async () => {
+    const pair = presets.find(p => /ikkyo/i.test(p)) || presets.at(-1);
+    await page.click(`#presets button[data-p="${pair}"]`);
+    const before = await app(() => JSON.stringify(hanmi.serial()));
+    await page.click('#reset');
+    expect(await app(() => hanmi.doc.people.length === 1 && hanmi.doc.steps.length === 1), 'reset did not leave one practitioner and one step');
+    await page.click('#undo');
+    expect(await app(() => JSON.stringify(hanmi.serial())) === before, 'undo did not bring the diagram back');
+  });
+
   await check('play runs through the steps', async () => {
     const pair = presets.find(p => /ikkyo/i.test(p)) || presets.at(-1);
     await page.click(`#presets button[data-p="${pair}"]`);
@@ -152,9 +162,11 @@ try {
       const bad = [...aside.querySelectorAll('button, input, select, output, textarea, p')]
         .filter(el => el.offsetParent && (el.getBoundingClientRect().right > right + 0.5 || (el.tagName === 'OUTPUT' && textSpills(el))))
         .map(el => el.id || el.textContent.trim().slice(0, 20) || el.tagName);
-      return { bad, scroll: aside.scrollWidth > aside.clientWidth };
+      const cut = [...aside.querySelectorAll('button')].filter(el => el.offsetParent && el.scrollWidth > el.clientWidth + 1).map(el => el.id || el.textContent.trim());
+      return { bad, cut, scroll: aside.scrollWidth > aside.clientWidth };
     });
     expect(!over.scroll && !over.bad.length, `overflowing: ${over.bad.join(', ') || 'side panel scrolls sideways'}`);
+    expect(!over.cut.length, `button labels cut off: ${over.cut.join(', ')}`);
     await shot('foot-selected');
     await app(() => hanmi.select(null));
   });
@@ -231,6 +243,10 @@ try {
   });
 
   await check('touch: controls are at least 44 px tall and nothing scrolls sideways', async () => {
+    const bar = await tablet.evaluate(() => { const b = document.querySelector('.bar'); return [...b.children].every(c => c.getBoundingClientRect().right <= b.getBoundingClientRect().right - 15.5); });
+    expect(bar, 'top bar buttons run past the panel edge');
+    const cut = await tablet.evaluate(() => [...document.querySelectorAll('aside button')].filter(el => el.offsetParent && el.scrollWidth > el.clientWidth + 1).map(el => el.id || el.textContent.trim()));
+    expect(!cut.length, `button labels cut off: ${cut.join(', ')}`);
     const small = await tablet.evaluate(() => [...document.querySelectorAll('aside button, aside select, aside input:not([type=checkbox]):not([type=range]), .gh')]
       .filter(el => el.offsetParent && el.getBoundingClientRect().height < 43.5).map(el => el.id || el.textContent.trim().slice(0, 16) || el.tagName));
     expect(!small.length, `too small for a finger: ${small.join(', ')}`);
