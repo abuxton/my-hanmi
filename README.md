@@ -46,6 +46,9 @@ Grotesk). Without a connection it falls back to system fonts.
 
 Desktop browsers come first; iPad support is planned.
 
+To check changes, run the smoke test with `npm install && npm test`. See
+[CONTRIBUTING.md](CONTRIBUTING.md#checking-your-change).
+
 ## Layout
 
 | Path | What it is |

@@ -28,7 +28,24 @@ has agreed otherwise.
 
 ### Checking your change
 
-There are no automated tests yet. Before opening a pull request:
+Run the smoke test. It needs Node.js 18 or later and installs Playwright as a
+development-only dependency (the app itself still needs nothing):
+
+```sh
+npm install
+npx playwright install chromium   # once; skip it if Google Chrome is installed
+npm test
+```
+
+It loads `index.html` in headless Chromium, loads and exports every preset,
+clicks through the main controls (steps, undo and redo, attack line,
+practitioners, copy and load, share links), checks that nothing in the side
+panel overflows or wraps, checks a phone-width layout, and fails on any console
+or page error. Add `-- --screenshots` to save screenshots to `tests/output/`.
+
+If you add a control or preset, extend `tests/smoke.mjs` to cover it.
+
+The smoke test can't judge whether a diagram looks right, so also check by eye:
 
 - Load a few presets and play through their steps.
 - Drag, turn and snap feet, add and remove steps, and try undo and redo.

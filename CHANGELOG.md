@@ -8,6 +8,9 @@ Notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Smoke test (`npm test`): headless-browser checks of every preset, the main
+  controls, side-panel layout and console errors
+  ([#8](https://github.com/abuxton/my-hanmi/issues/8)).
 - Copy link: a shareable link that opens the current diagram, with the
   diagram compressed into the URL hash so nothing is sent to a server
   ([#1](https://github.com/abuxton/my-hanmi/issues/1)).
