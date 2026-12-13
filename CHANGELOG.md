@@ -24,6 +24,9 @@ Notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- Presets are now plain data with attack, technique and variant metadata, and
+  the Examples section groups them by attack. CONTRIBUTING.md documents the
+  format ([#3](https://github.com/abuxton/my-hanmi/issues/3)).
 - Renamed the app from Possability to Hanmi. Saved work and copied diagrams
   from earlier versions still load.
 - Reorganised the side panel: undo, redo and fit in a fixed top bar;

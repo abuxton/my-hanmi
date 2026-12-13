@@ -41,6 +41,46 @@ Your saved work lives in the browser's local storage. If the app behaves
 oddly after a change to the saved format, clear the site data and retry, and
 mention the format change in your pull request.
 
+## Adding or fixing a preset
+
+Presets are plain data in the `PRESET_DATA` list in `index.html`. You can add
+or correct one without touching the rest of the app.
+
+Each preset has:
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Button label, unique |
+| `kind` | `'footwork'` (nage alone) or `'pair'` (nage and uke) |
+| `attack` | Optional. Pairs with the same attack are grouped together; pairs without one go under Stances |
+| `technique`, `variant` | Optional, shown in the button tooltip (for example `'Ikkyo'`, `'ura'`) |
+| `steps` | List of steps, each with an optional `note` (the caption) and `feet` |
+
+`feet` has one entry per practitioner (nage first, then uke), in one of three
+forms:
+
+- `{ hanmi: 'L', at: [x, y], facing: 180 }`: a left or right hanmi stance with
+  the front foot at `at`. `facing` defaults to `0`.
+- `{ L: [x, y, a], R: [x, y, a] }`: each foot's position and heading.
+- `'same'`: unchanged from the previous step.
+
+Positions are in centimetres. `x = 0` is the centre line and `y` runs up the
+page. Headings are in degrees, turning clockwise from "up the page", so nage
+usually faces `0` and uke faces `180`.
+
+A worked example, a two-step pair where nage steps off the line while uke
+stays put:
+
+```js
+{ name: 'Tai sabaki example', kind: 'pair', attack: 'Shomen uchi', technique: 'Tai sabaki', steps: [
+  { note: 'Facing in ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+  { note: 'Nage steps off the line', feet: [{ L: [-30, -10, -30], R: [-10, -50, 10] }, 'same'] }] },
+```
+
+The easiest way to get the numbers is to arrange the feet in the app, press
+**Copy diagram**, and read each foot's `x`, `y` and `a` from the copied text.
+Load your preset, export all steps as a PNG, and attach it to the pull request.
+
 ## Style
 
 - Follow `.editorconfig`: UTF-8, LF line endings, two-space indent.

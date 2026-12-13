@@ -183,65 +183,102 @@ function stance(side, x, y, h = 0) {
   const rear = F(Math.round(x + ox * Math.cos(r) + oy * Math.sin(r)), Math.round(y - ox * Math.sin(r) + oy * Math.cos(r)), h + 40 * s);
   return side === 'L' ? { L: F(x, y, h), R: rear } : { R: F(x, y, h), L: rear };
 }
-// Steps can carry a caption as a last string element
-const solo = (...feet) => { const notes = typeof feet[feet.length - 1] === 'object' && Array.isArray(feet[feet.length - 1]) ? feet.pop() : []; return { people: [person('Nage', COLORS[0])], steps: feet.map((f, i) => ({ feet: [f], note: notes[i] || '' })) }; };
-const pair = (...st) => ({ people: [person('Nage', COLORS[0]), person('Uke', COLORS[1])], steps: st.map(([n, u, note]) => ({ feet: [n, u], note: note || '' })) });
-const keep = (f, changes) => ({ L: { ...f.L, ...(changes.L || {}) }, R: { ...f.R, ...(changes.R || {}) } });
-const PRESETS = {
-  'Tenkan': () => ({ people: [person('Nage', COLORS[0])], steps: [
-    { feet: [{ L: F(-17, 0, 0), R: F(3, -32, 40) }], note: 'Left hanmi' },
-    { feet: [{ L: F(-17, 26, 180), R: F(-37, 60, 215) }], note: 'Pivot on the front foot, back foot sweeps round 180°' },
-  ] }),
-  'Irimi': () => ({ people: [person('Nage', COLORS[0])], steps: [
-    { feet: [{ L: F(0, -10, 0), R: F(5, -70, 70) }] },
-    { feet: [{ L: F(0, -10, -70), R: F(0, 50, 0) }] },
-  ] }),
-  'Irimi tenkan': () => ({ people: [person('Nage', COLORS[0])], steps: [
-    { feet: [{ L: F(0, -40, 0), R: F(5, -100, 70) }] },
-    { feet: [{ L: F(0, -40, -70), R: F(0, 20, 0) }] },
-    { feet: [{ L: F(5, 80, -250), R: F(0, 20, -180) }] },
-  ] }),
-  'Tsugi ashi': () => { const a = stance('L', 0, -20); return solo(a, keep(a, { R: { y: -40 } }), stance('L', 0, 10), ['Left hanmi', 'Back foot slides up', 'Front foot steps forward']); },
-  'Okuri ashi': () => { const a = stance('L', 0, -20); return solo(a, keep(a, { L: { y: 10 } }), stance('L', 0, 10), ['Left hanmi', 'Front foot steps forward', 'Back foot follows']); },
-  'Ayumi ashi': () => solo(stance('L', 0, -30), { L: F(0, -30, -40), R: F(20, 15, 0) }, { L: F(0, 55, 0), R: F(20, 15, 40) }, ['Left hanmi', 'Right foot walks through', 'Left foot walks through']),
-  'Hanmi change': () => solo(stance('L', 0, 0), stance('R', 0, 0), ['Left hanmi', 'Switch to right hanmi in place']),
-  'Kaiten': () => solo(stance('L', 0, 0), { L: F(20, -32, 180), R: F(0, 0, 220) }, ['Left hanmi', 'Turn 180° on the balls of both feet']),
-  'Tenshin': () => { const a = stance('L', 0, 0); return solo(a, keep(a, { R: { x: 45, y: -55, a: 10 } }), stance('L', 25, -30, -45), ['Left hanmi', 'Back foot steps back off the line', 'Front foot follows, turning to face the line']); },
-  'Tai no henko pair': () => { const u = stance('R', 0, 35, 180); return pair([stance('L', 0, -30), u, 'Uke grabs nage’s wrist, gyaku hanmi'], [keep(stance('L', 0, -30), { L: { x: -20, y: 20 } }), u, 'Nage steps in beside uke’s front foot'], [stance('L', -20, 20, 180), u, 'Nage turns (tenkan) to face the same way as uke']); },
-  'Shomen irimi nage pair': () => pair(
-    [stance('R', 0, -45), stance('R', 0, 45, 180), 'Facing in ai hanmi'],
-    [keep(stance('R', 0, -45), { L: { x: -30, y: 15 } }), stance('R', 0, 15, 180), 'Uke strikes shomen uchi; nage enters off the line'],
-    [stance('L', -30, 15, 180), stance('R', 0, 15, 180), 'Nage turns behind uke']),
-  'Ai hanmi pair': () => ({ people: [person('Nage', COLORS[0]), person('Uke', COLORS[1])], steps: [
-    { feet: [{ L: F(0, -35, 0), R: F(5, -95, 70) }, { L: F(0, 35, 180), R: F(-5, 95, 250) }], note: 'Ai hanmi: same foot forward' },
-  ] }),
-  'Gyaku hanmi pair': () => ({ people: [person('Nage', COLORS[0]), person('Uke', COLORS[1])], steps: [
-    { feet: [{ L: F(0, -35, 0), R: F(5, -95, 70) }, { R: F(0, 35, 180), L: F(5, 95, 110) }], note: 'Gyaku hanmi: opposite feet forward' },
-  ] }),
-  // Shomen uchi ikkyo: both start in right ai hanmi, nage meets the strike as uke steps in
-  'Ikkyo omote pair': () => pair(
-    [stance('R', 0, -45), stance('R', 0, 45, 180), 'Facing in right ai hanmi'],
-    [stance('R', -10, -10), stance('R', 0, 20, 180), 'Uke strikes shomen uchi; nage enters to meet the arm'],
-    [stance('L', -30, 25), { R: F(0, 80, 200), L: F(20, 52, 140) }, 'Nage steps through, cutting uke’s arm down; uke steps back'],
-    [stance('R', -25, 45), { R: F(0, 80, 200), L: F(20, 52, 140) }, 'Nage steps forward again and pins uke face down']),
-  'Ikkyo ura pair': () => pair(
-    [stance('R', 0, -45), stance('R', 0, 45, 180), 'Facing in right ai hanmi'],
-    [stance('R', -10, -10), stance('R', 0, 20, 180), 'Uke strikes shomen uchi; nage enters to meet the arm'],
-    [{ L: F(-30, 45, 20), R: F(-10, -10, 30) }, stance('R', 0, 20, 180), 'Nage steps deep past uke’s front foot with the left foot'],
-    [{ L: F(-30, 52, 180), R: F(-55, 95, 215) }, { R: F(-5, 20, 230), L: F(25, 10, 250) }, 'Nage pivots (tenkan), drawing uke round and down']),
-  // Gyaku hanmi katate dori: uke's right hand holds nage's left wrist
-  'Shiho nage omote pair': () => pair(
-    [stance('L', 0, -30), stance('R', 0, 35, 180), 'Uke grabs nage’s wrist, gyaku hanmi'],
-    [stance('L', -35, -5, -15), stance('R', 0, 35, 180), 'Nage steps forward off the line to uke’s side, raising the arm'],
-    [{ L: F(-35, -5, -15), R: F(-30, 45, 0) }, stance('R', 0, 35, 180), 'Nage steps through under uke’s arm'],
-    [{ L: F(-35, -5, 165), R: F(-30, 45, 180) }, stance('R', 0, 35, 180), 'Nage turns 180° on both feet (tenkai)'],
-    [{ L: F(-35, -35, 180), R: F(-30, 15, 180) }, { R: F(0, 30, 350), L: F(25, 50, 380) }, 'Nage steps forward and cuts down; uke falls backwards']),
-  'Kotegaeshi pair': () => pair(
-    [stance('L', 0, -30), stance('R', 0, 35, 180), 'Uke grabs nage’s wrist, gyaku hanmi'],
-    [stance('L', -20, 20, 180), stance('R', 0, 35, 180), 'Nage enters and turns (tenkan) beside uke'],
-    [stance('R', -45, 30, 90), { R: F(-5, 10, 210), L: F(10, -15, 240) }, 'Nage steps back in a circle, leading uke forward and round'],
-    [stance('R', -25, 15, 100), { R: F(10, 0, 250), L: F(30, -20, 270) }, 'Nage turns uke’s wrist (kotegaeshi) and steps in; uke takes the fall']),
-};
+/* ---------- Example presets (plain data) ----------
+   Each preset: name, kind ('footwork' = nage alone, 'pair' = nage and uke), optional
+   attack / technique / variant metadata, and steps. Each step has an optional note
+   (caption) and one entry in `feet` per practitioner, in one of three forms:
+     { hanmi: 'L' | 'R', at: [x, y], facing: deg }  a hanmi stance with the front foot at `at`
+                                                      (`facing` defaults to 0, i.e. up the page)
+     { L: [x, y, a], R: [x, y, a] }                   each foot's position in cm and heading in degrees
+     'same'                                           unchanged from the previous step
+   Coordinates follow the data model above: x = 0 is the centre line, y runs up the page,
+   headings turn clockwise from "up the page". Nage starts below, facing up; uke above, facing down. */
+const PRESET_DATA = [
+  { name: 'Tenkan', kind: 'footwork', steps: [
+    { note: 'Left hanmi', feet: [{ L: [-17, 0, 0], R: [3, -32, 40] }] },
+    { note: 'Pivot on the front foot, back foot sweeps round 180°', feet: [{ L: [-17, 26, 180], R: [-37, 60, 215] }] }] },
+  { name: 'Irimi', kind: 'footwork', steps: [
+    { feet: [{ L: [0, -10, 0], R: [5, -70, 70] }] },
+    { feet: [{ L: [0, -10, -70], R: [0, 50, 0] }] }] },
+  { name: 'Irimi tenkan', kind: 'footwork', steps: [
+    { feet: [{ L: [0, -40, 0], R: [5, -100, 70] }] },
+    { feet: [{ L: [0, -40, -70], R: [0, 20, 0] }] },
+    { feet: [{ L: [5, 80, -250], R: [0, 20, -180] }] }] },
+  { name: 'Tsugi ashi', kind: 'footwork', steps: [
+    { note: 'Left hanmi', feet: [{ hanmi: 'L', at: [0, -20] }] },
+    { note: 'Back foot slides up', feet: [{ L: [0, -20, 0], R: [20, -40, 40] }] },
+    { note: 'Front foot steps forward', feet: [{ hanmi: 'L', at: [0, 10] }] }] },
+  { name: 'Okuri ashi', kind: 'footwork', steps: [
+    { note: 'Left hanmi', feet: [{ hanmi: 'L', at: [0, -20] }] },
+    { note: 'Front foot steps forward', feet: [{ L: [0, 10, 0], R: [20, -52, 40] }] },
+    { note: 'Back foot follows', feet: [{ hanmi: 'L', at: [0, 10] }] }] },
+  { name: 'Ayumi ashi', kind: 'footwork', steps: [
+    { note: 'Left hanmi', feet: [{ hanmi: 'L', at: [0, -30] }] },
+    { note: 'Right foot walks through', feet: [{ L: [0, -30, -40], R: [20, 15, 0] }] },
+    { note: 'Left foot walks through', feet: [{ L: [0, 55, 0], R: [20, 15, 40] }] }] },
+  { name: 'Hanmi change', kind: 'footwork', steps: [
+    { note: 'Left hanmi', feet: [{ hanmi: 'L', at: [0, 0] }] },
+    { note: 'Switch to right hanmi in place', feet: [{ hanmi: 'R', at: [0, 0] }] }] },
+  { name: 'Kaiten', kind: 'footwork', steps: [
+    { note: 'Left hanmi', feet: [{ hanmi: 'L', at: [0, 0] }] },
+    { note: 'Turn 180° on the balls of both feet', feet: [{ L: [20, -32, 180], R: [0, 0, 220] }] }] },
+  { name: 'Tenshin', kind: 'footwork', steps: [
+    { note: 'Left hanmi', feet: [{ hanmi: 'L', at: [0, 0] }] },
+    { note: 'Back foot steps back off the line', feet: [{ L: [0, 0, 0], R: [45, -55, 10] }] },
+    { note: 'Front foot follows, turning to face the line', feet: [{ hanmi: 'L', at: [25, -30], facing: -45 }] }] },
+
+  { name: 'Ai hanmi', kind: 'pair', technique: 'Stance', steps: [
+    { note: 'Ai hanmi: same foot forward', feet: [{ L: [0, -35, 0], R: [5, -95, 70] }, { L: [0, 35, 180], R: [-5, 95, 250] }] }] },
+  { name: 'Gyaku hanmi', kind: 'pair', technique: 'Stance', steps: [
+    { note: 'Gyaku hanmi: opposite feet forward', feet: [{ L: [0, -35, 0], R: [5, -95, 70] }, { L: [5, 95, 110], R: [0, 35, 180] }] }] },
+
+  { name: 'Tai no henko', kind: 'pair', attack: 'Gyaku hanmi katate dori', technique: 'Tai no henko', steps: [
+    { note: 'Uke grabs nage’s wrist, gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
+    { note: 'Nage steps in beside uke’s front foot', feet: [{ L: [-20, 20, 0], R: [20, -62, 40] }, 'same'] },
+    { note: 'Nage turns (tenkan) to face the same way as uke', feet: [{ hanmi: 'L', at: [-20, 20], facing: 180 }, 'same'] }] },
+  { name: 'Shiho nage omote', kind: 'pair', attack: 'Gyaku hanmi katate dori', technique: 'Shiho nage', variant: 'omote', steps: [
+    { note: 'Uke grabs nage’s wrist, gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
+    { note: 'Nage steps forward off the line to uke’s side, raising the arm', feet: [{ hanmi: 'L', at: [-35, -5], facing: -15 }, 'same'] },
+    { note: 'Nage steps through under uke’s arm', feet: [{ L: [-35, -5, -15], R: [-30, 45, 0] }, 'same'] },
+    { note: 'Nage turns 180° on both feet (tenkai)', feet: [{ L: [-35, -5, 165], R: [-30, 45, 180] }, 'same'] },
+    { note: 'Nage steps forward and cuts down; uke falls backwards', feet: [{ L: [-35, -35, 180], R: [-30, 15, 180] }, { L: [25, 50, 380], R: [0, 30, 350] }] }] },
+  { name: 'Kotegaeshi', kind: 'pair', attack: 'Gyaku hanmi katate dori', technique: 'Kotegaeshi', steps: [
+    { note: 'Uke grabs nage’s wrist, gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
+    { note: 'Nage enters and turns (tenkan) beside uke', feet: [{ hanmi: 'L', at: [-20, 20], facing: 180 }, 'same'] },
+    { note: 'Nage steps back in a circle, leading uke forward and round', feet: [{ hanmi: 'R', at: [-45, 30], facing: 90 }, { L: [10, -15, 240], R: [-5, 10, 210] }] },
+    { note: 'Nage turns uke’s wrist (kotegaeshi) and steps in; uke takes the fall', feet: [{ hanmi: 'R', at: [-25, 15], facing: 100 }, { L: [30, -20, 270], R: [10, 0, 250] }] }] },
+
+  { name: 'Shomen irimi nage', kind: 'pair', attack: 'Shomen uchi', technique: 'Irimi nage', steps: [
+    { note: 'Facing in ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+    { note: 'Uke strikes shomen uchi; nage enters off the line', feet: [{ L: [-30, 15, -40], R: [0, -45, 0] }, { hanmi: 'R', at: [0, 15], facing: 180 }] },
+    { note: 'Nage turns behind uke', feet: [{ hanmi: 'L', at: [-30, 15], facing: 180 }, 'same'] }] },
+  { name: 'Ikkyo omote', kind: 'pair', attack: 'Shomen uchi', technique: 'Ikkyo', variant: 'omote', steps: [
+    { note: 'Facing in right ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+    { note: 'Uke strikes shomen uchi; nage enters to meet the arm', feet: [{ hanmi: 'R', at: [-10, -10] }, { hanmi: 'R', at: [0, 20], facing: 180 }] },
+    { note: 'Nage steps through, cutting uke’s arm down; uke steps back', feet: [{ hanmi: 'L', at: [-30, 25] }, { L: [20, 52, 140], R: [0, 80, 200] }] },
+    { note: 'Nage steps forward again and pins uke face down', feet: [{ hanmi: 'R', at: [-25, 45] }, 'same'] }] },
+  { name: 'Ikkyo ura', kind: 'pair', attack: 'Shomen uchi', technique: 'Ikkyo', variant: 'ura', steps: [
+    { note: 'Facing in right ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+    { note: 'Uke strikes shomen uchi; nage enters to meet the arm', feet: [{ hanmi: 'R', at: [-10, -10] }, { hanmi: 'R', at: [0, 20], facing: 180 }] },
+    { note: 'Nage steps deep past uke’s front foot with the left foot', feet: [{ L: [-30, 45, 20], R: [-10, -10, 30] }, 'same'] },
+    { note: 'Nage pivots (tenkan), drawing uke round and down', feet: [{ L: [-30, 52, 180], R: [-55, 95, 215] }, { L: [25, 10, 250], R: [-5, 20, 230] }] }] },
+];
+
+// Turn one preset's data into a diagram, expanding stances and 'same' entries
+function fromPreset(p) {
+  const people = p.kind === 'pair' ? [person('Nage', COLORS[0]), person('Uke', COLORS[1])] : [person('Nage', COLORS[0])];
+  const foot = v => F(v[0], v[1], v[2]);
+  let prev = [];
+  const steps = p.steps.map(s => {
+    const feet = s.feet.map((e, i) => e === 'same' ? clone(prev[i]) : e.hanmi ? stance(e.hanmi, e.at[0], e.at[1], e.facing || 0) : { L: foot(e.L), R: foot(e.R) });
+    prev = feet;
+    return { feet, note: s.note || '' };
+  });
+  return { people, steps };
+}
+// Examples are shown in groups: solo footwork, stances, then one group per attack
+const presetGroup = p => p.kind === 'footwork' ? 'Footwork' : p.attack || 'Stances';
+const PRESETS = Object.fromEntries(PRESET_DATA.map(p => [p.name, () => fromPreset(p)]));
 const load = d => { doc = d; doc.attack ||= 'down'; doc.steps.forEach(s => { s.arrows ||= []; s.note ||= ''; }); doc.people.forEach(p => { if (!ROLES[p.role]) p.role = person(p.name).role; }); selA = null; cur = Math.max(0, Math.min(cur, doc.steps.length - 1)); sel = null; ui(); };
 const commit = () => { hist.push(JSON.stringify(doc)); if (hist.length > 150) hist.shift(); fut.length = 0; };
 const store = () => { try { localStorage.setItem('possability-footwork', JSON.stringify(serial())); } catch {} };
@@ -526,10 +563,12 @@ $('addPerson').onclick = () => {
   doc.steps.forEach(s => s.feet.push(clone(pair)));
   ui(); fit();
 };
-{ // Group the examples: solo footwork, then paired stances and techniques (shown without the " pair" suffix)
-  const names = Object.keys(PRESETS), btn = n => `<button data-p="${n}" title="${n}">${n.replace(/ pair$/, '')}</button>`;
-  $('presets').innerHTML = `<p class="group">Footwork</p><div class="cols2">${names.filter(n => !/ pair$/.test(n)).map(btn).join('')}</div>
-  <p class="group">Pairs</p><div class="cols2">${names.filter(n => / pair$/.test(n)).map(btn).join('')}</div>`;
+{ // Group the examples by kind and attack; the tooltip lists the preset's metadata
+  const groups = new Map();
+  for (const p of PRESET_DATA) { const g = presetGroup(p); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); }
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const tip = p => [p.attack, p.technique !== p.name && p.technique, p.variant].filter(Boolean).join(' · ') || p.name;
+  $('presets').innerHTML = [...groups].map(([g, list]) => `<p class="group">${esc(g)}</p><div class="cols2">${list.map(p => `<button data-p="${esc(p.name)}" title="${esc(tip(p))}">${esc(p.name)}</button>`).join('')}</div>`).join('');
 }
 // Remember which sections are collapsed (per browser; harmless if storage is unavailable)
 document.querySelectorAll('aside details').forEach(d => {
