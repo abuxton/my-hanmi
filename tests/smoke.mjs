@@ -67,6 +67,18 @@ try {
     }
   });
 
+  await check('grade filter shows only that grade, and All brings everything back', async () => {
+    const grades = await app(() => [...document.querySelectorAll('#grade option')].map(o => o.value).filter(Boolean));
+    expect(grades.length > 0, 'no grades in the Grade list');
+    for (const g of grades) {
+      await page.selectOption('#grade', g);
+      const shown = await app(() => document.querySelectorAll('#presets button[data-p]').length);
+      expect(shown > 0 && shown < presets.length, `${g}: shows ${shown} of ${presets.length} presets`);
+    }
+    await page.selectOption('#grade', '');
+    expect(await app(() => document.querySelectorAll('#presets button[data-p]').length) === presets.length, 'All examples did not restore every preset');
+  });
+
   await check('steps: add, delete, undo and redo', async () => {
     await page.click(`#presets button[data-p="${presets[0]}"]`);
     const n = await app(() => hanmi.doc.steps.length);

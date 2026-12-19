@@ -89,6 +89,8 @@ button.wide{width:100%}
 .tog input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
 .group{font-size:12px;color:var(--mute);margin:10px 0 6px}
 .group:first-child{margin-top:0}
+.slim.grade{grid-template-columns:72px minmax(0,1fr);margin:8px 0 10px}
+.slim.grade select{font:14px "Schibsted Grotesk",sans-serif;height:34px;padding:0 8px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:4px;width:100%}
 #presets .cols2 button{font-weight:400;text-align:left;font-size:13px}
 textarea{width:100%;height:72px;font:12px/1.3 ui-monospace,monospace;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:4px;padding:6px;resize:vertical}
 #msg{position:sticky;bottom:0;margin:12px -16px -16px;padding:10px 16px;font-size:13px;background:var(--ink);color:var(--panel)}
@@ -104,8 +106,8 @@ textarea{width:100%;height:72px;font:12px/1.3 ui-monospace,monospace;border:1px 
   #steps button{min-width:48px}
   .gh{width:44px;height:44px}
   .person{grid-template-columns:18px minmax(0,1fr) 92px 44px}
-  .person input,.person select,.person button{height:44px}
-  #note,.person input,.person select,textarea{font-size:16px}
+  .person input,.person select,.person button,.slim.grade select{height:44px}
+  #note,.person input,.person select,.slim.grade select,textarea{font-size:16px}
   #note{min-height:44px}
   .slim{min-height:40px}
   .tog{min-height:36px}
@@ -162,6 +164,7 @@ textarea{width:100%;height:72px;font:12px/1.3 ui-monospace,monospace;border:1px 
 
   <details open data-sec="examples"><summary>Examples</summary>
     <p class="muted">Starting points, roughly placed. Loading one replaces the diagram; Undo brings it back.</p>
+    <div class="slim grade"><label for="grade">Grade</label><select id="grade" title="Techniques from the Takemusu Aikido (Iwama) grading syllabus, by the kyu grade that adds them"><option value="">All examples</option></select></div>
     <div id="presets"></div>
   </details>
 
@@ -211,7 +214,7 @@ function stance(side, x, y, h = 0) {
 }
 /* ---------- Example presets (plain data) ----------
    Each preset: name, kind ('footwork' = nage alone, 'pair' = nage and uke), optional
-   attack / technique / variant metadata, and steps. Each step has an optional note
+   label (shorter button text), grade, attack / technique / variant metadata, and steps. Each step has an optional note
    (caption) and one entry in `feet` per practitioner, in one of three forms:
      { hanmi: 'L' | 'R', at: [x, y], facing: deg }  a hanmi stance with the front foot at `at`
                                                       (`facing` defaults to 0, i.e. up the page)
@@ -220,17 +223,17 @@ function stance(side, x, y, h = 0) {
    Coordinates follow the data model above: x = 0 is the centre line, y runs up the page,
    headings turn clockwise from "up the page". Nage starts below, facing up; uke above, facing down. */
 const PRESET_DATA = [
-  { name: 'Tenkan', kind: 'footwork', steps: [
+  { name: 'Tenkan', grade: '5th kyu', kind: 'footwork', steps: [
     { note: 'Left hanmi', feet: [{ L: [-17, 0, 0], R: [3, -32, 40] }] },
     { note: 'Pivot on the front foot, back foot sweeps round 180°', feet: [{ L: [-17, 26, 180], R: [-37, 60, 215] }] }] },
   { name: 'Irimi', kind: 'footwork', steps: [
     { feet: [{ L: [0, -10, 0], R: [5, -70, 70] }] },
     { feet: [{ L: [0, -10, -70], R: [0, 50, 0] }] }] },
-  { name: 'Irimi tenkan', kind: 'footwork', steps: [
+  { name: 'Irimi tenkan', grade: '5th kyu', kind: 'footwork', steps: [
     { feet: [{ L: [0, -40, 0], R: [5, -100, 70] }] },
     { feet: [{ L: [0, -40, -70], R: [0, 20, 0] }] },
     { feet: [{ L: [5, 80, -250], R: [0, 20, -180] }] }] },
-  { name: 'Tsugi ashi', kind: 'footwork', steps: [
+  { name: 'Tsugi ashi', grade: '5th kyu', kind: 'footwork', steps: [
     { note: 'Left hanmi', feet: [{ hanmi: 'L', at: [0, -20] }] },
     { note: 'Back foot slides up', feet: [{ L: [0, -20, 0], R: [20, -40, 40] }] },
     { note: 'Front foot steps forward', feet: [{ hanmi: 'L', at: [0, 10] }] }] },
@@ -238,14 +241,14 @@ const PRESET_DATA = [
     { note: 'Left hanmi', feet: [{ hanmi: 'L', at: [0, -20] }] },
     { note: 'Front foot steps forward', feet: [{ L: [0, 10, 0], R: [20, -52, 40] }] },
     { note: 'Back foot follows', feet: [{ hanmi: 'L', at: [0, 10] }] }] },
-  { name: 'Ayumi ashi', kind: 'footwork', steps: [
+  { name: 'Ayumi ashi', grade: '5th kyu', kind: 'footwork', steps: [
     { note: 'Left hanmi', feet: [{ hanmi: 'L', at: [0, -30] }] },
     { note: 'Right foot walks through', feet: [{ L: [0, -30, -40], R: [20, 15, 0] }] },
     { note: 'Left foot walks through', feet: [{ L: [0, 55, 0], R: [20, 15, 40] }] }] },
   { name: 'Hanmi change', kind: 'footwork', steps: [
     { note: 'Left hanmi', feet: [{ hanmi: 'L', at: [0, 0] }] },
     { note: 'Switch to right hanmi in place', feet: [{ hanmi: 'R', at: [0, 0] }] }] },
-  { name: 'Kaiten', kind: 'footwork', steps: [
+  { name: 'Kaiten', grade: '5th kyu', kind: 'footwork', steps: [
     { note: 'Left hanmi', feet: [{ hanmi: 'L', at: [0, 0] }] },
     { note: 'Turn 180° on the balls of both feet', feet: [{ L: [20, -32, 180], R: [0, 0, 220] }] }] },
   { name: 'Tenshin', kind: 'footwork', steps: [
@@ -253,41 +256,120 @@ const PRESET_DATA = [
     { note: 'Back foot steps back off the line', feet: [{ L: [0, 0, 0], R: [45, -55, 10] }] },
     { note: 'Front foot follows, turning to face the line', feet: [{ hanmi: 'L', at: [25, -30], facing: -45 }] }] },
 
-  { name: 'Ai hanmi', kind: 'pair', technique: 'Stance', steps: [
+  { name: 'Ai hanmi', grade: '5th kyu', kind: 'pair', technique: 'Stance', steps: [
     { note: 'Ai hanmi: same foot forward', feet: [{ L: [0, -35, 0], R: [5, -95, 70] }, { L: [0, 35, 180], R: [-5, 95, 250] }] }] },
-  { name: 'Gyaku hanmi', kind: 'pair', technique: 'Stance', steps: [
+  { name: 'Gyaku hanmi', grade: '5th kyu', kind: 'pair', technique: 'Stance', steps: [
     { note: 'Gyaku hanmi: opposite feet forward', feet: [{ L: [0, -35, 0], R: [5, -95, 70] }, { L: [5, 95, 110], R: [0, 35, 180] }] }] },
 
-  { name: 'Tai no henko', kind: 'pair', attack: 'Gyaku hanmi katate dori', technique: 'Tai no henko', steps: [
+  { name: 'Tai no henko', grade: '5th kyu', kind: 'pair', attack: 'Gyaku hanmi katate dori', technique: 'Tai no henko', steps: [
     { note: 'Uke grabs nage’s wrist, gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
     { note: 'Nage steps in beside uke’s front foot', feet: [{ L: [-20, 20, 0], R: [20, -62, 40] }, 'same'] },
     { note: 'Nage turns (tenkan) to face the same way as uke', feet: [{ hanmi: 'L', at: [-20, 20], facing: 180 }, 'same'] }] },
-  { name: 'Shiho nage omote', kind: 'pair', attack: 'Gyaku hanmi katate dori', technique: 'Shiho nage', variant: 'omote', steps: [
+  { name: 'Shiho nage omote', grade: '5th kyu', kind: 'pair', attack: 'Gyaku hanmi katate dori', technique: 'Shiho nage', variant: 'omote', steps: [
     { note: 'Uke grabs nage’s wrist, gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
     { note: 'Nage steps forward off the line to uke’s side, raising the arm', feet: [{ hanmi: 'L', at: [-35, -5], facing: -15 }, 'same'] },
     { note: 'Nage steps through under uke’s arm', feet: [{ L: [-35, -5, -15], R: [-30, 45, 0] }, 'same'] },
     { note: 'Nage turns 180° on both feet (tenkai)', feet: [{ L: [-35, -5, 165], R: [-30, 45, 180] }, 'same'] },
     { note: 'Nage steps forward and cuts down; uke falls backwards', feet: [{ L: [-35, -35, 180], R: [-30, 15, 180] }, { L: [25, 50, 380], R: [0, 30, 350] }] }] },
-  { name: 'Kotegaeshi', kind: 'pair', attack: 'Gyaku hanmi katate dori', technique: 'Kotegaeshi', steps: [
+  { name: 'Kotegaeshi', grade: '3rd kyu', kind: 'pair', attack: 'Gyaku hanmi katate dori', technique: 'Kotegaeshi', steps: [
     { note: 'Uke grabs nage’s wrist, gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
     { note: 'Nage enters and turns (tenkan) beside uke', feet: [{ hanmi: 'L', at: [-20, 20], facing: 180 }, 'same'] },
     { note: 'Nage steps back in a circle, leading uke forward and round', feet: [{ hanmi: 'R', at: [-45, 30], facing: 90 }, { L: [10, -15, 240], R: [-5, 10, 210] }] },
     { note: 'Nage turns uke’s wrist (kotegaeshi) and steps in; uke takes the fall', feet: [{ hanmi: 'R', at: [-25, 15], facing: 100 }, { L: [30, -20, 270], R: [10, 0, 250] }] }] },
 
-  { name: 'Shomen irimi nage', kind: 'pair', attack: 'Shomen uchi', technique: 'Irimi nage', steps: [
+  { name: 'Shomen irimi nage', grade: '5th kyu', kind: 'pair', attack: 'Shomen uchi', technique: 'Irimi nage', steps: [
     { note: 'Facing in ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
     { note: 'Uke strikes shomen uchi; nage enters off the line', feet: [{ L: [-30, 15, -40], R: [0, -45, 0] }, { hanmi: 'R', at: [0, 15], facing: 180 }] },
     { note: 'Nage turns behind uke', feet: [{ hanmi: 'L', at: [-30, 15], facing: 180 }, 'same'] }] },
-  { name: 'Ikkyo omote', kind: 'pair', attack: 'Shomen uchi', technique: 'Ikkyo', variant: 'omote', steps: [
+  { name: 'Ikkyo omote', grade: '5th kyu', kind: 'pair', attack: 'Shomen uchi', technique: 'Ikkyo', variant: 'omote', steps: [
     { note: 'Facing in right ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
     { note: 'Uke strikes shomen uchi; nage enters to meet the arm', feet: [{ hanmi: 'R', at: [-10, -10] }, { hanmi: 'R', at: [0, 20], facing: 180 }] },
     { note: 'Nage steps through, cutting uke’s arm down; uke steps back', feet: [{ hanmi: 'L', at: [-30, 25] }, { L: [20, 52, 140], R: [0, 80, 200] }] },
     { note: 'Nage steps forward again and pins uke face down', feet: [{ hanmi: 'R', at: [-25, 45] }, 'same'] }] },
-  { name: 'Ikkyo ura', kind: 'pair', attack: 'Shomen uchi', technique: 'Ikkyo', variant: 'ura', steps: [
+  { name: 'Ikkyo ura', grade: '5th kyu', kind: 'pair', attack: 'Shomen uchi', technique: 'Ikkyo', variant: 'ura', steps: [
     { note: 'Facing in right ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
     { note: 'Uke strikes shomen uchi; nage enters to meet the arm', feet: [{ hanmi: 'R', at: [-10, -10] }, { hanmi: 'R', at: [0, 20], facing: 180 }] },
     { note: 'Nage steps deep past uke’s front foot with the left foot', feet: [{ L: [-30, 45, 20], R: [-10, -10, 30] }, 'same'] },
     { note: 'Nage pivots (tenkan), drawing uke round and down', feet: [{ L: [-30, 52, 180], R: [-55, 95, 215] }, { L: [25, 10, 250], R: [-5, 20, 230] }] }] },
+  // Grading syllabus presets, 5th to 3rd kyu standing techniques (Takemusu Aikido Forest Row syllabus).
+  // `grade` is the kyu grade at which the technique first appears; the Grade filter uses it.
+  { name: 'Shiho nage ura', grade: '5th kyu', kind: 'pair', attack: 'Gyaku hanmi katate dori', technique: 'Shiho nage', variant: 'ura', steps: [
+    { note: 'Uke grabs nage’s wrist, gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
+    { note: 'Nage steps in beside uke’s front foot', feet: [{ L: [-20, 20, 0], R: [20, -62, 40] }, 'same'] },
+    { note: 'Nage pivots (tenkan), raising the arm and drawing uke forward', feet: [{ hanmi: 'L', at: [-20, 20], facing: 180 }, { hanmi: 'R', at: [15, -10], facing: 165 }] },
+    { note: 'Nage turns under the arm to face uke', feet: [{ L: [-20, 20, 135], R: [-40, 52, 175] }, 'same'] },
+    { note: 'Nage steps forward and cuts down; uke falls backwards', feet: [{ L: [-20, 20, 135], R: [0, 0, 135] }, { L: [45, -20, 300], R: [25, -45, 330] }] }] },
+
+  { name: 'Morote dori kokyu ho', label: 'Kokyu ho', grade: '5th kyu', kind: 'pair', attack: 'Morote dori', technique: 'Kokyu ho', variant: 'kihon', steps: [
+    { note: 'Uke grabs nage’s right forearm with both hands', feet: [{ hanmi: 'R', at: [0, -30] }, { hanmi: 'L', at: [0, 35], facing: 180 }] },
+    { note: 'Nage slides the front foot a little to the side of the held arm', feet: [{ hanmi: 'R', at: [12, -22], facing: 20 }, 'same'] },
+    { note: 'Nage steps the back foot in beside uke and turns to face the same way, raising the arm', feet: [{ hanmi: 'R', at: [15, 5], facing: 180 }, 'same'] },
+    { note: 'Nage steps through behind uke and extends; uke falls backwards', feet: [{ L: [35, 37, 140], R: [5, 55, 180] }, { L: [-20, 85, 200], R: [-45, 110, 230] }] }] },
+
+  { name: 'Nikyo omote', grade: '4th kyu', kind: 'pair', attack: 'Shomen uchi', technique: 'Nikyo', variant: 'omote', steps: [
+    { note: 'Facing in right ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+    { note: 'Uke strikes shomen uchi; nage enters to meet the arm', feet: [{ hanmi: 'R', at: [-10, -10] }, { hanmi: 'R', at: [0, 20], facing: 180 }] },
+    { note: 'Nage steps through, cutting uke’s arm down; uke steps back', feet: [{ hanmi: 'L', at: [-30, 25] }, { L: [20, 52, 140], R: [0, 80, 200] }] },
+    { note: 'Nage steps forward again, pins uke face down and applies nikyo', feet: [{ hanmi: 'R', at: [-25, 45] }, 'same'] }] },
+  { name: 'Nikyo ura', grade: '4th kyu', kind: 'pair', attack: 'Shomen uchi', technique: 'Nikyo', variant: 'ura', steps: [
+    { note: 'Facing in right ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+    { note: 'Uke strikes shomen uchi; nage enters to meet the arm', feet: [{ hanmi: 'R', at: [-10, -10] }, { hanmi: 'R', at: [0, 20], facing: 180 }] },
+    { note: 'Nage steps deep past uke’s front foot with the left foot', feet: [{ L: [-30, 45, 20], R: [-10, -10, 30] }, 'same'] },
+    { note: 'Nage pivots (tenkan), drawing uke round and down', feet: [{ L: [-30, 52, 180], R: [-55, 95, 215] }, { L: [25, 10, 250], R: [-5, 20, 230] }] },
+    { note: 'Nage brings uke’s hand to the shoulder and applies nikyo, stepping back', feet: [{ L: [-35, 75, 200], R: [-55, 115, 225] }, { L: [20, 25, 240], R: [-5, 35, 220] }] }] },
+
+  { name: 'Kata dori ikkyo omote', label: 'Ikkyo omote', grade: '4th kyu', kind: 'pair', attack: 'Kata dori', technique: 'Ikkyo', variant: 'omote', steps: [
+    { note: 'Uke grabs nage’s shoulder, gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -25] }, { hanmi: 'R', at: [0, 25], facing: 180 }] },
+    { note: 'Nage strikes to the face and steps the back foot back, drawing uke forward', feet: [{ L: [5, -30, -40], R: [35, -55, 10] }, { hanmi: 'R', at: [0, 10], facing: 180 }] },
+    { note: 'Nage cuts uke’s arm down and steps through; uke steps back', feet: [{ hanmi: 'L', at: [-15, 20] }, { L: [20, 47, 140], R: [0, 75, 200] }] },
+    { note: 'Nage steps forward again and pins uke face down', feet: [{ hanmi: 'R', at: [-15, 45] }, 'same'] }] },
+  { name: 'Kata dori ikkyo ura', label: 'Ikkyo ura', grade: '4th kyu', kind: 'pair', attack: 'Kata dori', technique: 'Ikkyo', variant: 'ura', steps: [
+    { note: 'Uke grabs nage’s shoulder, gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -25] }, { hanmi: 'R', at: [0, 25], facing: 180 }] },
+    { note: 'Nage strikes to the face and steps the back foot back, drawing uke forward', feet: [{ L: [5, -30, -40], R: [35, -55, 10] }, { hanmi: 'R', at: [0, 10], facing: 180 }] },
+    { note: 'Nage steps deep past uke’s front foot', feet: [{ L: [5, -30, -40], R: [-25, 30, 10] }, 'same'] },
+    { note: 'Nage pivots (tenkan), drawing uke round and down', feet: [{ L: [-45, 62, 190], R: [-25, 30, 190] }, { L: [25, -10, 250], R: [0, 0, 230] }] }] },
+
+  { name: 'Yokomen shiho nage omote', label: 'Shiho nage omote', grade: '4th kyu', kind: 'pair', attack: 'Yokomen uchi', technique: 'Shiho nage', variant: 'omote', steps: [
+    { note: 'Facing in right ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+    { note: 'Uke strikes yokomen uchi; nage steps forward off the line to meet it', feet: [{ L: [-30, 0, -30], R: [-5, -40, 10] }, { hanmi: 'R', at: [0, 20], facing: 180 }] },
+    { note: 'Nage cuts the arm down, takes the wrist and steps through under it', feet: [{ L: [-30, 0, -30], R: [-30, 45, 0] }, 'same'] },
+    { note: 'Nage turns 180° on both feet (tenkai)', feet: [{ L: [-30, 0, 150], R: [-30, 45, 180] }, { L: [20, 30, 250], R: [0, 5, 220] }] },
+    { note: 'Nage steps forward and cuts down; uke falls backwards', feet: [{ L: [-30, -30, 180], R: [-25, 15, 180] }, { L: [-10, -75, 0], R: [-35, -60, 30] }] }] },
+
+  { name: 'Ryote dori shiho nage omote', label: 'Shiho nage omote', grade: '3rd kyu', kind: 'pair', attack: 'Ryote dori', technique: 'Shiho nage', variant: 'omote', steps: [
+    { note: 'Uke grabs both wrists, nage in left hanmi', feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
+    { note: 'Nage steps forward off the line to uke’s side, raising the arm', feet: [{ hanmi: 'L', at: [-35, -5], facing: -15 }, 'same'] },
+    { note: 'Nage steps through under uke’s arm', feet: [{ L: [-35, -5, -15], R: [-30, 45, 0] }, 'same'] },
+    { note: 'Nage turns 180° on both feet (tenkai)', feet: [{ L: [-35, -5, 165], R: [-30, 45, 180] }, { L: [20, 30, 250], R: [0, 5, 220] }] },
+    { note: 'Nage steps forward and cuts down; uke falls backwards', feet: [{ L: [-35, -35, 180], R: [-30, 15, 180] }, { L: [-15, -80, 0], R: [-40, -65, 30] }] }] },
+  { name: 'Ryote dori shiho nage ura', label: 'Shiho nage ura', grade: '3rd kyu', kind: 'pair', attack: 'Ryote dori', technique: 'Shiho nage', variant: 'ura', steps: [
+    { note: 'Uke grabs both wrists, nage in left hanmi', feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
+    { note: 'Nage steps in beside uke’s front foot', feet: [{ L: [-20, 20, 0], R: [20, -62, 40] }, 'same'] },
+    { note: 'Nage pivots (tenkan), raising the arm and drawing uke forward', feet: [{ hanmi: 'L', at: [-20, 20], facing: 180 }, { hanmi: 'R', at: [15, -10], facing: 165 }] },
+    { note: 'Nage turns under the arm to face uke', feet: [{ L: [-20, 20, 135], R: [-40, 52, 175] }, 'same'] },
+    { note: 'Nage steps forward and cuts down; uke falls backwards', feet: [{ L: [-20, 20, 135], R: [0, 0, 135] }, { L: [45, -20, 300], R: [25, -45, 330] }] }] },
+  { name: 'Ryote dori tenchi nage', label: 'Tenchi nage', grade: '3rd kyu', kind: 'pair', attack: 'Ryote dori', technique: 'Tenchi nage', steps: [
+    { note: 'Uke grabs both wrists, nage in left hanmi', feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
+    { note: 'Nage steps forward outside uke’s front foot, one hand low and one high', feet: [{ hanmi: 'L', at: [-35, 25], facing: 10 }, 'same'] },
+    { note: 'Nage steps through behind uke and cuts down; uke falls backwards', feet: [{ L: [-35, 25, 10], R: [-15, 85, 20] }, { L: [35, 90, 150], R: [10, 105, 175] }] }] },
+
+  { name: 'Shomen kote gaeshi', label: 'Kote gaeshi', grade: '3rd kyu', kind: 'pair', attack: 'Shomen uchi', technique: 'Kote gaeshi', steps: [
+    { note: 'Facing in right ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+    { note: 'Uke strikes shomen uchi; nage enters to meet the arm', feet: [{ hanmi: 'R', at: [-10, -10] }, { hanmi: 'R', at: [0, 20], facing: 180 }] },
+    { note: 'Nage cuts the arm down, takes the wrist and turns off the line; uke follows', feet: [{ hanmi: 'R', at: [-35, 0], facing: 180 }, { hanmi: 'R', at: [-5, -25], facing: 180 }] },
+    { note: 'Nage steps back in a circle, leading uke round', feet: [{ hanmi: 'R', at: [-50, -5], facing: 90 }, { L: [0, -40, 270], R: [-20, -20, 240] }] },
+    { note: 'Nage turns uke’s wrist (kote gaeshi) and steps in; uke takes the fall', feet: [{ hanmi: 'R', at: [-30, -15], facing: 100 }, { L: [35, -50, 290], R: [15, -30, 260] }] }] },
+
+  { name: 'Tsuki kote gaeshi', label: 'Kote gaeshi', grade: '3rd kyu', kind: 'pair', attack: 'Tsuki (chudan)', technique: 'Kote gaeshi', steps: [
+    { note: 'Facing in gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+    { note: 'Uke punches; nage steps off the line and turns (tenkan), taking the wrist', feet: [{ hanmi: 'L', at: [-30, -10], facing: 180 }, { hanmi: 'R', at: [0, 0], facing: 180 }] },
+    { note: 'Nage steps back in a circle, leading uke round', feet: [{ hanmi: 'R', at: [-55, -10], facing: 90 }, { L: [-5, -45, 250], R: [-20, -25, 220] }] },
+    { note: 'Nage turns uke’s wrist (kote gaeshi) and steps in; uke takes the fall', feet: [{ hanmi: 'R', at: [-35, -20], facing: 100 }, { L: [15, -50, 290], R: [-5, -35, 260] }] }] },
+  { name: 'Tsuki irimi nage', label: 'Irimi nage', grade: '3rd kyu', kind: 'pair', attack: 'Tsuki (chudan)', technique: 'Irimi nage', steps: [
+    { note: 'Facing in gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+    { note: 'Uke punches; nage enters off the line beside uke', feet: [{ L: [-25, 5, -20], R: [15, -75, 40] }, { hanmi: 'R', at: [0, 0], facing: 180 }] },
+    { note: 'Nage turns (tenkan) behind uke, drawing uke round', feet: [{ hanmi: 'L', at: [-25, 5], facing: 180 }, { L: [15, -30, 220], R: [-5, -15, 200] }] },
+    { note: 'Nage steps through and throws; uke falls backwards', feet: [{ L: [-25, 5, 180], R: [-15, -35, 180] }, { L: [20, -70, 30], R: [-5, -85, 0] }] }] },
 ];
 
 // Turn one preset's data into a diagram, expanding stances and 'same' entries
@@ -595,8 +677,17 @@ $('addPerson').onclick = () => {
   const groups = new Map();
   for (const p of PRESET_DATA) { const g = presetGroup(p); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); }
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const tip = p => [p.attack, p.technique !== p.name && p.technique, p.variant].filter(Boolean).join(' · ') || p.name;
-  $('presets').innerHTML = [...groups].map(([g, list]) => `<p class="group">${esc(g)}</p><div class="cols2">${list.map(p => `<button data-p="${esc(p.name)}" title="${esc(tip(p))}">${esc(p.name)}</button>`).join('')}</div>`).join('');
+  const tip = p => [p.attack, p.technique !== p.name && p.technique, p.variant, p.grade].filter(Boolean).join(' · ') || p.name;
+  // The Grade list shows only the presets a kyu grade adds to the syllabus
+  const grades = [...new Set(PRESET_DATA.map(p => p.grade).filter(Boolean))];
+  $('grade').innerHTML += grades.map(g => `<option>${esc(g)}</option>`).join('');
+  const show = () => {
+    const g = $('grade').value;
+    $('presets').innerHTML = [...groups].map(([name, all]) => [name, all.filter(p => !g || p.grade === g)]).filter(([, list]) => list.length)
+      .map(([name, list]) => `<p class="group">${esc(name)}</p><div class="cols2">${list.map(p => `<button data-p="${esc(p.name)}" title="${esc(tip(p))}">${esc(p.label || p.name)}</button>`).join('')}</div>`).join('');
+  };
+  $('grade').addEventListener('change', show);
+  show();
 }
 // Remember which sections are collapsed (per browser; harmless if storage is unavailable)
 document.querySelectorAll('aside details').forEach(d => {
