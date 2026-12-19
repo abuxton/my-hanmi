@@ -370,7 +370,126 @@ const PRESET_DATA = [
     { note: 'Uke punches; nage enters off the line beside uke', feet: [{ L: [-25, 5, -20], R: [15, -75, 40] }, { hanmi: 'R', at: [0, 0], facing: 180 }] },
     { note: 'Nage turns (tenkan) behind uke, drawing uke round', feet: [{ hanmi: 'L', at: [-25, 5], facing: 180 }, { L: [15, -30, 220], R: [-5, -15, 200] }] },
     { note: 'Nage steps through and throws; uke falls backwards', feet: [{ L: [-25, 5, 180], R: [-15, -35, 180] }, { L: [20, -70, 30], R: [-5, -85, 0] }] }] },
+  // 2nd kyu standing techniques other than the pins (those are written by pinSeries below)
+  { name: 'Shomen shiho nage omote', label: 'Shiho nage omote', grade: '2nd kyu', kind: 'pair', attack: 'Shomen uchi', technique: 'Shiho nage', variant: 'omote', steps: [
+    { note: 'Facing in right ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+    { note: 'Uke strikes shomen uchi; nage steps forward off the line to meet it', feet: [{ L: [-30, 0, -30], R: [-5, -40, 10] }, { hanmi: 'R', at: [0, 20], facing: 180 }] },
+    { note: 'Nage cuts the arm down, takes the wrist and steps through under it', feet: [{ L: [-30, 0, -30], R: [-30, 45, 0] }, 'same'] },
+    { note: 'Nage turns 180° on both feet (tenkai)', feet: [{ L: [-30, 0, 150], R: [-30, 45, 180] }, { L: [20, 30, 250], R: [0, 5, 220] }] },
+    { note: 'Nage steps forward and cuts down; uke falls backwards', feet: [{ L: [-30, -30, 180], R: [-25, 15, 180] }, { L: [-10, -75, 0], R: [-35, -60, 30] }] }] },
+  { name: 'Yokomen irimi nage', label: 'Irimi nage', grade: '2nd kyu', kind: 'pair', attack: 'Yokomen uchi', technique: 'Irimi nage', steps: [
+    { note: 'Facing in right ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+    { note: 'Uke strikes yokomen uchi; nage steps forward off the line to meet it', feet: [{ L: [-30, 0, -30], R: [-5, -40, 10] }, { hanmi: 'R', at: [0, 20], facing: 180 }] },
+    { note: 'Nage cuts the arm down and turns (tenkan) behind uke, drawing uke round', feet: [{ hanmi: 'L', at: [-30, 30], facing: 180 }, { L: [15, -15, 220], R: [-5, 0, 200] }] },
+    { note: 'Nage steps through and throws; uke falls backwards', feet: [{ L: [-30, 30, 180], R: [-15, -15, 180] }, { L: [20, -55, 30], R: [-5, -70, 0] }] }] },
+  { name: 'Yokomen kote gaeshi', label: 'Kote gaeshi', grade: '2nd kyu', kind: 'pair', attack: 'Yokomen uchi', technique: 'Kote gaeshi', steps: [
+    { note: 'Facing in right ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+    { note: 'Uke strikes yokomen uchi; nage steps forward off the line to meet it', feet: [{ L: [-30, 0, -30], R: [-5, -40, 10] }, { hanmi: 'R', at: [0, 20], facing: 180 }] },
+    { note: 'Nage cuts the arm down, takes the wrist and turns off the line; uke follows', feet: [{ hanmi: 'R', at: [-35, 0], facing: 180 }, { hanmi: 'R', at: [-5, -25], facing: 180 }] },
+    { note: 'Nage steps back in a circle, leading uke round', feet: [{ hanmi: 'R', at: [-50, -5], facing: 90 }, { L: [0, -40, 270], R: [-20, -20, 240] }] },
+    { note: 'Nage turns uke’s wrist (kote gaeshi) and steps in; uke takes the fall', feet: [{ hanmi: 'R', at: [-30, -15], facing: 100 }, { L: [35, -50, 290], R: [15, -30, 260] }] }] },
+  { name: 'Katate dori irimi nage', label: 'Irimi nage', grade: '2nd kyu', kind: 'pair', attack: 'Gyaku hanmi katate dori', technique: 'Irimi nage', variant: 'jodan, chudan, gedan', steps: [
+    { note: 'Uke grabs nage’s wrist, gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
+    { note: 'Nage enters off the line beside uke', feet: [{ L: [-25, 30, -20], R: [15, -60, 40] }, 'same'] },
+    { note: 'Nage turns (tenkan) behind uke, drawing uke round', feet: [{ hanmi: 'L', at: [-25, 30], facing: 180 }, { L: [15, -5, 220], R: [-5, 10, 200] }] },
+    { note: 'Nage steps through and throws (arm high, middle or low for jodan, chudan, gedan)', feet: [{ L: [-25, 30, 180], R: [-15, -10, 180] }, { L: [20, -50, 30], R: [-5, -65, 0] }] }] },
+  { name: 'Katate dori kaiten nage soto', label: 'Kaiten nage soto', grade: '2nd kyu', kind: 'pair', attack: 'Gyaku hanmi katate dori', technique: 'Kaiten nage', variant: 'soto mawari', steps: [
+    { note: 'Uke grabs nage’s wrist, gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
+    { note: 'Nage steps off the line outside uke’s arm, leading it down', feet: [{ L: [-35, 15, 20], R: [-5, -50, 40] }, 'same'] },
+    { note: 'Nage turns (tenkan), bringing uke forward and its head down', feet: [{ hanmi: 'L', at: [-35, 15], facing: 190 }, { hanmi: 'R', at: [-5, -10], facing: 190 }] },
+    { note: 'Nage steps forward, turning uke’s arm over; uke rolls away', feet: [{ L: [-35, 15, 190], R: [-20, -25, 190] }, { L: [10, -65, 200], R: [-15, -80, 180] }] }] },
+  { name: 'Katate dori kaiten nage uchi', label: 'Kaiten nage uchi', grade: '2nd kyu', kind: 'pair', attack: 'Gyaku hanmi katate dori', technique: 'Kaiten nage', variant: 'uchi mawari', steps: [
+    { note: 'Uke grabs nage’s wrist, gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
+    { note: 'Nage steps in under uke’s arm with the back foot', feet: [{ L: [0, -30, 0], R: [20, 20, -30] }, 'same'] },
+    { note: 'Nage turns under the arm to face back the way they came', feet: [{ L: [0, -30, 180], R: [20, 20, 150] }, { hanmi: 'R', at: [-25, 0], facing: 190 }] },
+    { note: 'Nage steps forward, turning uke’s arm over; uke rolls away', feet: [{ L: [0, -30, 180], R: [15, -65, 180] }, { L: [35, -100, 200], R: [10, -115, 180] }] }] },
 ];
+
+/* ---------- Pin series (ikkyo to gokyo) ----------
+   The pinning techniques share their footwork within one attack: the same entry, then
+   omote (step through and pin) or ura (step deep and pivot). Each attack below gives that
+   footwork once, in the preset format above, and pinSeries() writes one preset per
+   technique and side, with the technique named in the captions. */
+const PIN_NOTES = {
+  Ikkyo: { pin: 'Nage steps forward again and pins uke face down', ura: 'Nage pivots (tenkan), drawing uke round and down' },
+  Nikyo: { pin: 'Nage steps forward again, pins uke face down and applies nikyo', ura: 'Nage pivots (tenkan), drawing uke round and down',
+    extra: 'Nage brings uke’s hand to the shoulder and applies nikyo' },
+  Sankyo: { pin: 'Nage changes to the sankyo grip, steps forward again and pins uke', ura: 'Nage takes the sankyo grip and pivots (tenkan), turning uke down' },
+  Yonkyo: { pin: 'Nage takes the yonkyo grip on the forearm, steps forward again and pins uke', ura: 'Nage pivots (tenkan) with the yonkyo grip, drawing uke down' },
+  Gokyo: { pin: 'Nage steps forward again and pins uke, holding the wrist in the gokyo grip', ura: 'Nage takes the gokyo grip (palm up) and pivots (tenkan), drawing uke down' },
+};
+function pinSeries(s) {
+  const out = [];
+  for (const [tech, sides] of s.techniques) for (const side of sides) {
+    const n = PIN_NOTES[tech], steps = [...s.start];
+    if (side === 'omote') steps.push(s.omote[0], { ...s.omote[1], note: n.pin });
+    else {
+      steps.push(s.ura[0], { ...s.ura[1], note: n.ura });
+      if (n.extra) steps.push({ note: n.extra, feet: ['same', 'same'] });
+    }
+    const label = `${tech} ${side}`;
+    out.push({ name: s.prefix ? `${s.prefix} ${label.toLowerCase()}` : label, label, grade: s.grade(tech), kind: 'pair', attack: s.attack, technique: tech, variant: side, steps });
+  }
+  return out;
+}
+const SHOMEN_START = [
+  { note: 'Facing in right ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+  { note: 'Uke strikes shomen uchi; nage enters to meet the arm', feet: [{ hanmi: 'R', at: [-10, -10] }, { hanmi: 'R', at: [0, 20], facing: 180 }] }];
+const KATATE_START = (who, note) => [
+  { note, feet: [{ hanmi: 'L', at: [0, -30] }, { hanmi: 'R', at: [0, 35], facing: 180 }] },
+  { note: `Nage steps off the line to uke’s outside, raising ${who}`, feet: [{ hanmi: 'L', at: [-30, -5], facing: 10 }, 'same'] }];
+const KATATE_PIN = {
+  omote: [
+    { note: 'Nage steps through, cutting uke’s arm down; uke steps back', feet: [{ hanmi: 'R', at: [-25, 25], facing: 10 }, { L: [20, 60, 140], R: [0, 85, 200] }] },
+    { feet: [{ hanmi: 'L', at: [-25, 50], facing: 10 }, 'same'] }],
+  ura: [
+    { note: 'Nage steps deep past uke’s front foot', feet: [{ L: [-30, -5, 10], R: [-20, 45, 20] }, 'same'] },
+    { feet: [{ L: [-40, 80, 215], R: [-20, 50, 180] }, { L: [25, 5, 250], R: [0, 15, 230] }] }],
+};
+const ALL4 = (o, u) => ['Ikkyo', 'Nikyo', 'Sankyo', 'Yonkyo'].map(t => [t, [o, u].filter(Boolean)]);
+PRESET_DATA.push(
+  ...pinSeries({ attack: 'Shomen uchi', grade: () => '3rd kyu', techniques: [['Sankyo', ['omote', 'ura']], ['Yonkyo', ['omote', 'ura']]], start: SHOMEN_START,
+    omote: [
+      { note: 'Nage steps through, cutting uke’s arm down; uke steps back', feet: [{ hanmi: 'L', at: [-30, 25] }, { L: [20, 52, 140], R: [0, 80, 200] }] },
+      { feet: [{ hanmi: 'R', at: [-25, 45] }, 'same'] }],
+    ura: [
+      { note: 'Nage steps deep past uke’s front foot with the left foot', feet: [{ L: [-30, 45, 20], R: [-10, -10, 30] }, 'same'] },
+      { feet: [{ L: [-30, 52, 180], R: [-55, 95, 215] }, { L: [25, 10, 250], R: [-5, 20, 230] }] }] }),
+  ...pinSeries({ attack: 'Kata dori', prefix: 'Kata dori', grade: t => t === 'Nikyo' ? '4th kyu' : '3rd kyu', techniques: [['Nikyo', ['omote', 'ura']], ['Sankyo', ['omote', 'ura']], ['Yonkyo', ['omote', 'ura']]],
+    start: [
+      { note: 'Uke grabs nage’s shoulder, gyaku hanmi', feet: [{ hanmi: 'L', at: [0, -25] }, { hanmi: 'R', at: [0, 25], facing: 180 }] },
+      { note: 'Nage strikes to the face and steps the back foot back, drawing uke forward', feet: [{ L: [5, -30, -40], R: [35, -55, 10] }, { hanmi: 'R', at: [0, 10], facing: 180 }] }],
+    omote: [
+      { note: 'Nage cuts uke’s arm down and steps through; uke steps back', feet: [{ hanmi: 'L', at: [-15, 20] }, { L: [20, 47, 140], R: [0, 75, 200] }] },
+      { feet: [{ hanmi: 'R', at: [-15, 45] }, 'same'] }],
+    ura: [
+      { note: 'Nage steps deep past uke’s front foot', feet: [{ L: [5, -30, -40], R: [-25, 30, 10] }, 'same'] },
+      { feet: [{ L: [-45, 62, 190], R: [-25, 30, 190] }, { L: [25, -10, 250], R: [0, 0, 230] }] }] }),
+  ...pinSeries({ attack: 'Yokomen uchi', prefix: 'Yokomen', grade: () => '2nd kyu', techniques: [...ALL4('omote', 'ura'), ['Gokyo', ['ura']]],
+    start: [
+      { note: 'Facing in right ai hanmi', feet: [{ hanmi: 'R', at: [0, -45] }, { hanmi: 'R', at: [0, 45], facing: 180 }] },
+      { note: 'Uke strikes yokomen uchi; nage steps forward off the line to meet it', feet: [{ L: [-30, 0, -30], R: [-5, -40, 10] }, { hanmi: 'R', at: [0, 20], facing: 180 }] }],
+    omote: [
+      { note: 'Nage cuts the arm down and steps through; uke steps back', feet: [{ L: [-30, 0, -10], R: [-15, 35, 10] }, { L: [25, 55, 140], R: [0, 80, 200] }] },
+      { feet: [{ L: [-25, 60, 10], R: [-15, 35, 10] }, 'same'] }],
+    ura: [
+      { note: 'Nage steps deep past uke’s front foot', feet: [{ L: [-30, 0, -30], R: [-25, 50, 20] }, 'same'] },
+      { feet: [{ L: [-45, 85, 215], R: [-25, 55, 180] }, { L: [25, 15, 250], R: [0, 25, 230] }] }] }),
+  ...pinSeries({ attack: 'Gyaku hanmi katate dori', prefix: 'Katate dori', grade: () => '2nd kyu', techniques: ALL4('omote', 'ura'),
+    start: KATATE_START('the held arm and taking uke’s elbow', 'Uke grabs nage’s wrist, gyaku hanmi'), ...KATATE_PIN }),
+  ...pinSeries({ attack: 'Ryote dori', prefix: 'Ryote dori', grade: () => '2nd kyu', techniques: ALL4('omote', 'ura'),
+    start: KATATE_START('one arm and taking uke’s elbow', 'Uke grabs both wrists, nage in left hanmi'), ...KATATE_PIN }),
+  ...pinSeries({ attack: 'Ushiro ryote dori', prefix: 'Ushiro ryote dori', grade: () => '2nd kyu', techniques: [['Ikkyo', ['omote', 'ura']], ['Nikyo', ['omote', 'ura']]],
+    start: [
+      { note: 'Uke grabs both wrists from behind', feet: [{ L: [-12, 0, 0], R: [12, 0, 0] }, { hanmi: 'R', at: [5, -35] }] },
+      { note: 'Nage raises the arms and steps the left foot back beside uke, turning to face uke’s side', feet: [{ L: [-40, -45, 90], R: [-10, -5, 120] }, 'same'] }],
+    omote: [
+      { note: 'Nage takes uke’s arm and steps forward, cutting down; uke turns away', feet: [{ L: [-40, -45, 90], R: [0, -30, 90] }, { L: [45, -60, 250], R: [40, -25, 290] }] },
+      { feet: [{ L: [15, -50, 90], R: [0, -30, 90] }, 'same'] }],
+    ura: [
+      { note: 'Nage steps deep behind uke', feet: [{ L: [-40, -45, 90], R: [5, -80, 120] }, 'same'] },
+      { feet: [{ L: [35, -55, 270], R: [5, -80, 270] }, { L: [-35, -75, 80], R: [-30, -45, 60] }] }] }),
+);
 
 // Turn one preset's data into a diagram, expanding stances and 'same' entries
 function fromPreset(p) {
