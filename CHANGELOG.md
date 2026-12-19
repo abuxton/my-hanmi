@@ -8,6 +8,12 @@ Notable changes to this project are listed here. The format follows
 
 ### Added
 
+- 2nd kyu presets and the rest of the pins: shomen uchi sankyo and yonkyo,
+  kata dori nikyo to yonkyo, yokomen uchi ikkyo to yonkyo and gokyo ura,
+  katate dori and ryote dori ikkyo to yonkyo, ushiro ryote dori ikkyo and
+  nikyo (omote and ura), plus shomen shiho nage, yokomen irimi nage and kote
+  gaeshi, katate dori irimi nage and kaiten nage (soto and uchi mawari).
+  Kneeling techniques are left out.
 - Grading presets: 13 more paired techniques from the 5th to 3rd kyu standing
   syllabus of Takemusu Aikido (Iwama), including the first kata dori, morote
   dori, yokomen uchi, ryote dori and tsuki presets, and a Grade filter in the
