@@ -97,6 +97,12 @@ stays put:
   { note: 'Nage steps off the line', feet: [{ L: [-30, -10, -30], R: [-10, -50, 10] }, 'same'] }] },
 ```
 
+The pinning techniques (ikkyo to gokyo) share their footwork within one
+attack, so they are not written out one by one. `pinSeries()` in `index.html`
+takes an attack's opening steps plus its omote and ura sequences and writes a
+preset for each technique and side. To fix one attack's pins, edit that
+attack's `pinSeries({ ... })` entry.
+
 The easiest way to get the numbers is to arrange the feet in the app, press
 **Copy diagram**, and read each foot's `x`, `y` and `a` from the copied text.
 Load your preset, export all steps as a PNG, and attach it to the pull request.
