@@ -8,6 +8,10 @@ Notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Grading presets: 13 more paired techniques from the 5th to 3rd kyu standing
+  syllabus of Takemusu Aikido (Iwama), including the first kata dori, morote
+  dori, yokomen uchi, ryote dori and tsuki presets, and a Grade filter in the
+  Examples panel. Presets can now carry a `grade` and a shorter `label`.
 - A play button on the canvas, beside the step counter, for diagrams with more
   than one step. Both play buttons now also stop playback, and so does Escape.
 - Touch support: pinch to zoom and pan, bigger hit areas for fingers, 44 px

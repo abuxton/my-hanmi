@@ -18,10 +18,16 @@ reference art for an aikido card project.
   each foot that moves gets a dotted path arrow automatically.
 - Hand-drawn arrows (dotted blue or dashed grey), bendable or deletable.
 - Attack line pointing up or down the centre, or none.
-- 17 presets, grouped by attack. Solo footwork: Tenkan, Irimi, Irimi tenkan,
+- 30 presets, grouped by attack. Solo footwork: Tenkan, Irimi, Irimi tenkan,
   Tsugi ashi, Okuri ashi, Ayumi ashi, Hanmi change, Kaiten, Tenshin. Stances:
   Ai hanmi, Gyaku hanmi. Gyaku hanmi katate dori: Tai no henko, Shiho nage
-  omote, Kotegaeshi. Shomen uchi: Shomen irimi nage, Ikkyo omote, Ikkyo ura.
+  omote and ura, Kotegaeshi. Shomen uchi: Shomen irimi nage, Ikkyo and Nikyo
+  omote and ura, Kote gaeshi. Morote dori: Kokyu ho. Kata dori: Ikkyo omote and
+  ura. Yokomen uchi: Shiho nage omote. Ryote dori: Shiho nage omote and ura,
+  Tenchi nage. Tsuki (chudan): Kote gaeshi, Irimi nage.
+- A Grade filter for the presets, following the 5th to 3rd kyu standing
+  techniques of the Takemusu Aikido (Iwama) grading syllabus. Each grade shows
+  only the techniques it adds.
   Presets are plain data, so adding one needs no code changes (see
   [CONTRIBUTING.md](CONTRIBUTING.md#adding-or-fixing-a-preset)).
 - Play through the steps, undo and redo, or reset to a neutral stance.

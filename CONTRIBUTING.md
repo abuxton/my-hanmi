@@ -69,6 +69,8 @@ Each preset has:
 | Field | Meaning |
 | --- | --- |
 | `name` | Button label, unique |
+| `label` | Optional shorter button text, when the group heading already names the attack |
+| `grade` | Optional kyu grade that adds the technique to the syllabus, for example `'4th kyu'`; fills the Grade filter |
 | `kind` | `'footwork'` (nage alone) or `'pair'` (nage and uke) |
 | `attack` | Optional. Pairs with the same attack are grouped together; pairs without one go under Stances |
 | `technique`, `variant` | Optional, shown in the button tooltip (for example `'Ikkyo'`, `'ura'`) |
